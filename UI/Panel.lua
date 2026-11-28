@@ -402,15 +402,16 @@ end
 -- Refresh its name and appearance, and rebuild only if the token needs to
 -- enter or leave the grid, or the pet name can change its sort order.
 function Panel:PetRosterChanged(unit)
-    local exists = UnitExists(unit)
+    local eligible = ns.IsPetRosterUnit(unit)
     for _, box in ipairs(self.boxes) do
         if box.unit == unit then
+            if not eligible then return true end
             ns.Box.Restyle(box)
             if ns.Range then ns.Range:UpdateUnit(unit) end
-            return not exists or (ns.db.sortMode == "NAME" and not self.attached)
+            return ns.db.sortMode == "NAME" and not self.attached
         end
     end
-    return exists
+    return eligible
 end
 
 -- ── Restyle ────────────────────────────────────────────────────────────────

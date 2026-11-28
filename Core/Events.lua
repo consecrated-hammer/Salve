@@ -14,6 +14,28 @@ local addonName, ns = ...
 
 local frame = CreateFrame("Frame", "SalveEventFrame")
 
+local pendingPetRechecks = {}
+local function refreshPetRoster(owner, pet)
+    local _, typePending = ns.IsPetRosterUnit(pet)
+    if typePending then
+        if pendingPetRechecks[owner] then return false end
+        pendingPetRechecks[owner] = true
+        -- The pet token can arrive before the creature type. Give the client
+        -- a tick before using it for cells or sounds, then keep pet coverage
+        -- if the type is still unavailable.
+        C_Timer.After(0, function()
+            pendingPetRechecks[owner] = nil
+            if ns.MonitoredPetUnit(owner) ~= pet then return end
+            local _, stillPending = ns.IsPetRosterUnit(pet)
+            ns.Sound:RequestRefresh()
+            if ns.Panel:PetRosterChanged(pet) or stillPending then ns.RequestRebuild() end
+        end)
+        return false
+    end
+    ns.Sound:RequestRefresh()
+    return ns.Panel:PetRosterChanged(pet)
+end
+
 local function alertPlayerMovement(movement, isVerifiedMovement)
     if ns.db and ns.db.movementAlertsEnabled == false then return end
     if movement and movement.kind == "BLOCKED" then
@@ -192,10 +214,7 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     elseif event == "PLAYER_SPECIALIZATION_CHANGED" or event == "SPELLS_CHANGED" or event == "UNIT_PET" then
         if event == "UNIT_PET" and arg1 ~= "player" then
             local pet = ns.MonitoredPetUnit(arg1)
-            if pet then
-                ns.Sound:RequestRefresh()
-                if ns.Panel:PetRosterChanged(pet) then ns.RequestRebuild() end
-            end
+            if pet and refreshPetRoster(arg1, pet) then ns.RequestRebuild() end
             return
         end
         -- An Imp can grant Singe Magic even when its cell is disabled.
@@ -207,12 +226,11 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
             if ns.Options.RefreshDispel then ns.Options.RefreshDispel() end
         end
         local pet = event == "UNIT_PET" and ns.MonitoredPetUnit(arg1)
-        if pet then
-            ns.Sound:RequestRefresh()
-        elseif dispelChanged then
+        local petRosterChanged = pet and refreshPetRoster(arg1, pet)
+        if not pet and dispelChanged then
             ns.Sound:OnDispelChanged()
         end
-        if (pet and ns.Panel:PetRosterChanged(pet)) or dispelChanged or escapeChanged or personalChanged then
+        if petRosterChanged or dispelChanged or escapeChanged or personalChanged then
             if ns.Options.RefreshTroubleshooting then ns.Options.RefreshTroubleshooting() end
             ns.RequestRebuild()
         end

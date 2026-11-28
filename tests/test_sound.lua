@@ -399,6 +399,14 @@ end
 equal(roster(), "player,pet", "solo includes only own pet")
 grouped = true
 equal(roster(), "player,party1,party2,party3,party4,pet,partypet4", "party includes existing pets")
+local secretType = {}
+UnitCreatureType = function(unit) return "토템", unit == "pet" and 11 or secretType end
+local previousIsSecret = issecretvalue
+issecretvalue = function(value) return value == secretType or (previousIsSecret and previousIsSecret(value)) end
+equal(roster(), "player,party1,party2,party3,party4,partypet4", "totems get no sounds and secret types keep pet coverage")
+UnitCreatureType = function(unit) return "토템", unit == "partypet4" and 11 or 1 end
+equal(roster(), "player,party1,party2,party3,party4,pet", "party totems get no sounds")
+UnitCreatureType, issecretvalue = nil, previousIsSecret
 ns.Sound:UpdateLearnRegistration()
 equal(ns.Sound.learnUnits.pet, nil, "own pet aura sounds do not enroll pet in learning")
 equal(ns.Sound.learnUnits.partypet4, nil, "party pet aura sounds do not enroll pet in learning")

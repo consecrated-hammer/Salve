@@ -7,6 +7,12 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-11-29
+
+### Fixed
+
+- **Totems are off pet duty.** Shaman totems no longer get their own box or trigger pet dispel alerts. Your actual pets still get looked after (you're feeding them, right? Right??)
+
 ## [1.15.0] - 2026-11-27
 
 ### Added

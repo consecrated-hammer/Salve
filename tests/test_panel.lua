@@ -26,6 +26,7 @@ local ns = {
     },
 }
 
+assert(loadfile("Features/Pets.lua"))("Salve", ns)
 assert(loadfile("UI/Panel.lua"))("Salve", ns)
 
 local solo = ns.Panel:Layout(1)
@@ -213,12 +214,21 @@ equal(ns.Panel:SortUnits(untouched), untouched, "default settings skip sorting e
 
 local existingPets = { pet = true, partypet4 = true }
 UnitExists = function(unit) return existingPets[unit] == true end
+local creatureTypes = { pet = 1, partypet4 = 11 }
+UnitCreatureType = function(unit) return "토템", creatureTypes[unit] end
 local updated
 ns.Box.Restyle = function(box) updated = box.unit end
 ns.Panel.boxes = { { unit = "player" }, { unit = "pet" } }
+equal(ns.Panel:PetRosterChanged("partypet4"), false, "party totem does not create a cell")
+creatureTypes.partypet4 = 1
 equal(ns.Panel:PetRosterChanged("partypet4"), true, "new party pet requires a cell")
 equal(ns.Panel:PetRosterChanged("pet"), false, "pet replacement can reuse existing cell")
 equal(updated, "pet", "pet replacement refreshes the existing cell")
+creatureTypes.pet = 11
+updated = nil
+equal(ns.Panel:PetRosterChanged("pet"), true, "totem replacing a pet must leave the grid")
+equal(updated, nil, "totem is not restyled as a pet before removal")
+creatureTypes.pet = 1
 ns.db.sortMode = "NAME"
 equal(ns.Panel:PetRosterChanged("pet"), true, "replacement can change name sort order")
 existingPets.pet = nil

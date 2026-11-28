@@ -6,6 +6,10 @@ local addonName, ns = ...
 -- the lines short and player-facing; details stay in CHANGELOG.md. A `page`
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
+    { version = "1.15.1", date = "2026-11-29", items = {
+        { title = "Totems are off pet duty", text = "Shaman totems no longer get their own box or trigger pet dispel alerts. Your actual pets still get looked after (you're feeding them, right? Right??)",
+            kind = "fix", page = "Salve", tab = "Members" },
+    } },
     { version = "1.15.0", date = "2026-11-27", items = {
         { title = "Even the tank with paws", text = "Your pet and party pets can get a dispel cell and alerts outside raids. Find both switches under Panel > Members. Thanks, SKUD!",
             page = "Salve", tab = "Members" },

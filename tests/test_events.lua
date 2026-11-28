@@ -49,6 +49,7 @@ C_Timer = {
 local inRaid, canDispel = false, true
 IsInRaid = function() return inRaid end
 IsInGroup = function() return true end
+UnitExists = function() return false end
 
 local ns = {
     db = { showOwnPet = true, showPartyPets = false },
@@ -392,4 +393,26 @@ ns.Bindings = { RetireCombined = function() retirements = retirements + 1 end }
 equal(registered.UPDATE_BINDINGS, true, "binding-set changes trigger retired-command cleanup")
 handler(nil, "UPDATE_BINDINGS")
 equal(retirements, 1, "loaded binding set is checked")
+
+-- UNIT_PET can arrive before the new slot's creature type.
+ns.db.showPartyPets = true
+UnitExists = function(unit) return unit == "partypet4" end
+local creatureType
+UnitCreatureType = function() return "토템", creatureType end
+ns.Panel.PetRosterChanged = function(_, unit)
+    equal(unit, "partypet4", "deferred check refreshes the changed pet slot")
+    equal(ns.IsPetRosterUnit(unit), false, "resolved totem is excluded from the pet roster")
+    return true
+end
+local timersBeforePet, soundsBeforePet, rebuildsBeforePet = #timers, petRosterRefreshes, rebuilds
+handler(nil, "UNIT_PET", "party4")
+handler(nil, "UNIT_PET", "party4")
+equal(#timers, timersBeforePet + 1, "pending creature type schedules one recheck")
+equal(petRosterRefreshes, soundsBeforePet, "unresolved slot waits before refreshing sounds")
+equal(rebuilds, rebuildsBeforePet, "unresolved slot waits before rebuilding the panel")
+creatureType = 11
+timers[#timers].callback()
+equal(petRosterRefreshes, soundsBeforePet + 1, "resolved slot refreshes pet sounds")
+equal(rebuilds, rebuildsBeforePet + 1, "resolved slot rebuilds the pet panel when needed")
+
 print("event routing tests passed")
