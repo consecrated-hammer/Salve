@@ -16,7 +16,7 @@ local function statusText()
         "Zone: " .. tostring(ns.Sound.activeScopeName or "World")
             .. " (" .. tostring(ns.Sound.activeScopeKey or "world:0") .. ")",
         "Sound data: " .. moduleStatus(),
-        "Catalogue + learned spell IDs: " .. tostring(#ns.Sound:ActiveRecords()),
+        "Catalogue + learned spell IDs: " .. tostring(#ns.Sound:ActiveRecords(true)),
         "Sound-candidate spell IDs: " .. tostring(#ns.Sound:ActiveSoundRecords()),
         "Sound registrations: " .. tostring(ns.Sound.registered)
             .. "/" .. tostring(ns.Sound.expected),
@@ -49,9 +49,9 @@ local function buildReport()
         "Cell-click audit: " .. yesNo(ns.db.clickAuditEnabled)
             .. " (" .. tostring(ns.ClickLog and ns.ClickLog:Count() or 0) .. " entries)",
         "Cures: " .. ns.CuresText(ns.Sound:CurrentCures()),
-        "Catalogue + learned spell IDs: " .. tostring(#ns.Sound:ActiveRecords()),
+        "Catalogue + learned spell IDs: " .. tostring(#ns.Sound:ActiveRecords(true)),
         "Sound-candidate spell IDs: " .. tostring(#ns.Sound:ActiveSoundRecords()),
-        "Dispel sound policy: scoped spell IDs and known cure schools",
+        "Dispel sound policy: built-in and optional learned spell IDs with known cure schools",
         "Movement sound policy: verified removal candidate and matching enabled ability only",
         "Sound registrations: " .. tostring(ns.Sound.registered)
             .. "/" .. tostring(ns.Sound.expected),

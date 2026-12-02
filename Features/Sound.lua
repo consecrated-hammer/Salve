@@ -6,7 +6,7 @@ local addonName, ns = ...
 -- C_UnitAuras.AddAuraSound is the only native route that works for private
 -- auras. It accepts a unit token and one spell ID -- never an aura filter -- so
 -- Salve selects typed catalogue and learned spell IDs for the current instance
--- or outdoor map. See data/modules.json for the built-in catalogue.
+-- or outdoor map, plus selected Forever-wide sounds. See data/modules.json.
 
 ns.Sound = {}
 local Sound = ns.Sound
@@ -111,7 +111,8 @@ function Sound:RegisterData(source, scopes)
         local scopeType, scopeID
         if type(key) == "string" then
             scopeType, scopeID = key:match("^(%a+):(%d+)$")
-            if scopeType ~= "instance" and scopeType ~= "map" then scopeType = nil end
+            if scopeType ~= "instance" and scopeType ~= "map"
+                and not (ns.isCamelot and key == "global:0") then scopeType = nil end
         end
         -- Compatibility for pre-map generated catalogues and focused tests.
         if not scopeType and tonumber(key) then scopeType, scopeID = "instance", tonumber(key) end
@@ -221,7 +222,7 @@ end
 -- only make a clickable promise for a reviewed catalogue entry in the current
 -- instance.  A learned record is useful evidence for a later review, but it
 -- is not evidence that the selected spell can remove the aura.
-function Sound:ActiveCuratedRecords()
+function Sound:ActiveCuratedRecords(includeGlobalSounds)
     local cures = self:CurrentCures()
     local seen, records = {}, {}
 
@@ -239,6 +240,10 @@ function Sound:ActiveCuratedRecords()
     if scope then
         for _, record in ipairs(scope.debuffs) do add(record) end
     end
+    local global = includeGlobalSounds and scopes and scopes["global:0"]
+    if global then
+        for _, record in ipairs(global.debuffs) do add(record) end
+    end
 
     table.sort(records, function(a, b) return a.spellID < b.spellID end)
     return records
@@ -251,9 +256,9 @@ end
 function Sound:ActiveSoundRecords()
     -- Observations without a map or instance cannot be scoped to a location.
     if learnedSoundsEnabled() and self.activeScopeKey ~= "world:0" then
-        return self:ActiveRecords()
+        return self:ActiveRecords(true)
     end
-    return self:ActiveCuratedRecords()
+    return self:ActiveCuratedRecords(true)
 end
 
 -- A tiny subset of curated dispels may be server-scripted, so Blizzard gives
@@ -273,8 +278,8 @@ function Sound:ActiveSelfDispelAlerts()
     return alerts
 end
 
-function Sound:ActiveRecords()
-    local records = self:ActiveCuratedRecords()
+function Sound:ActiveRecords(includeGlobalSounds)
+    local records = self:ActiveCuratedRecords(includeGlobalSounds)
     local seen = {}
     for _, record in ipairs(records) do seen[record.spellID] = true end
 
@@ -577,7 +582,8 @@ function Sound:Learn(unit)
         local name = plain(aura.name)
         local dispelType = plain(aura.dispelName)
         if type(spellID) == "number" and VALID_DISPEL[dispelType] and cures[dispelType]
-            and not self:KnownCurated(self.activeScopeKey, spellID) then
+            and not self:KnownCurated(self.activeScopeKey, spellID)
+            and not self:KnownCurated("global:0", spellID) then
             local learned = ns.learned.auras
             local bucket = learned[self.activeScopeKey]
             if type(bucket) ~= "table" or type(bucket.spells) ~= "table" then
@@ -652,7 +658,7 @@ function Sound:StatusText()
     else
         loader = self.activeModule or "no matching built-in data"
     end
-    local records = self:ActiveRecords()
+    local records = self:ActiveRecords(true)
     return ("%s (%s)\n%s\n%d catalogue + learned IDs; %d sound-candidate IDs; %d/%d registrations active"):format(
         self.activeScopeName or "World", self.activeScopeKey or "world:0",
         loader, #records, #self:ActiveSoundRecords(), self.registered, self.expected)
@@ -672,7 +678,7 @@ function Sound:Report()
     if not self:NeedsData() then moduleStatus = "no active data" end
     ns.Print("  catalogue: " .. moduleStatus)
     ns.Print("  cures: " .. ns.CuresText(self:CurrentCures()))
-    ns.Print("  catalogue + learned IDs: " .. tostring(#self:ActiveRecords()))
+    ns.Print("  catalogue + learned IDs: " .. tostring(#self:ActiveRecords(true)))
     ns.Print("  sound-candidate IDs: " .. tostring(#self:ActiveSoundRecords()))
     ns.Print("  registrations: " .. tostring(self.registered) .. "/" .. tostring(self.expected))
     local argKey, argVal = soundArg()

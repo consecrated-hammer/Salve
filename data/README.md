@@ -15,6 +15,9 @@ that Salve has built-in data but no verified candidates are available.
 Modules marked `forever_only` supply dispel scopes only on the Camelot client.
 The Forever outdoor records pair the aura ID and cure school recorded in game
 with client spell data and a source that corroborates the observed zone.
+The `global_sounds` scope uses the observed spell IDs and cure schools anywhere
+on Forever. It supplies sound registrations only. Local records still control
+catalogue-based cell overlays and self-dispel prompts.
 
 For Midnight Season 2 Mythic+, the catalogue also uses the dispel-school spell
 metadata in Mythic Dungeon Tools commit `4b8b0b7`. This covers trash and other

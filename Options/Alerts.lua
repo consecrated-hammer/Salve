@@ -24,7 +24,7 @@ HC.Settings:NewPage({
     local dispel = section("Dispel alerts", function(frame, y)
         local row
         row, y = O.Check(frame, "Play dispel alert sound",
-            "Plays for known debuffs in this zone or instance when you know a matching dispel.", y,
+            "Plays for debuffs covered by Salve when you know a matching dispel. Some built-in debuffs alert anywhere on WoW Forever.", y,
             function() return soundEnabled("dispelSoundEnabled") end,
             function(value) ns.Set("dispelSoundEnabled", value) end)
         local test = O.CellAction(row, "Test", 52, "Play the dispel alert.")

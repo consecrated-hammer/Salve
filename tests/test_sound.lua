@@ -342,21 +342,38 @@ assert(loadfile("Catalog/Curated.lua"))()
 ns.db.learnedDispelSounds = false
 ns.Sound.activeScopeKey = "map:1431"
 ns.knownDispels = { { cures = { Curse = true } } }
-equal(#ns.Sound:ActiveSoundRecords(), 1, "Forever Duskwood gets the built-in curse with learned alerts off")
-equal(ns.Sound:ActiveSoundRecords()[1].spellID, 8282, "Forever uses the observed Curse of Blood aura ID")
+equal(#ns.Sound:ActiveSoundRecords(), 11, "Forever gets one sound per matching curse ID with learned alerts off")
+equal(#ns.Sound:ActiveCuratedRecords(), 1, "only the scoped curse is available to the cell overlay")
 local beforeDuskwood = #added
 ns.Sound:RequestRefresh()
-equal(#added - beforeDuskwood, 5, "built-in Forever aura registers once per current raid unit")
-equal(added[#added].spellID, 8282, "native registration receives Curse of Blood")
+equal(#added - beforeDuskwood, 55, "built-in Forever curses register once per current raid unit")
+local curseOfBlood = 0
+for i = beforeDuskwood + 1, #added do
+    if added[i].spellID == 8282 then curseOfBlood = curseOfBlood + 1 end
+end
+equal(curseOfBlood, 5, "the global and scoped Curse of Blood entries never double-register")
 ns.Sound.activeScopeKey = "map:1437"
-equal(#ns.Sound:ActiveSoundRecords(), 5, "Wetlands gets the four observed Eye variants and Curse of Weakness")
+equal(#ns.Sound:ActiveCuratedRecords(), 5, "Wetlands keeps the local Eye variants and Curse of Weakness")
 ns.Sound.activeScopeKey = "map:1432"
-equal(#ns.Sound:ActiveSoundRecords(), 0, "no matching cure means no Loch Modan alert")
-ns.Sound.activeScopeKey = "map:1453"
-equal(#ns.Sound:ActiveSoundRecords(), 0, "a carryover-only city observation is not built in")
+equal(#ns.Sound:ActiveCuratedRecords(), 0, "no disease cure means no Tetanus alert")
+ns.Sound.activeScopeKey = "instance:999999"
+local globalCurses = ns.Sound:ActiveSoundRecords()
+equal(#globalCurses, 11, "global curses are available in an unrelated instance")
+equal(globalCurses[1].spellID, 3105, "Curse of Stalvan does not require a known map")
+equal(#ns.Sound:ActiveCuratedRecords(), 0, "global IDs do not enter the overlay catalogue")
+C_UnitAuras.GetAuraDataByIndex = function(_, index)
+    if index == 1 then return { spellId = 3105, name = "Curse of Stalvan", dispelName = "Curse" } end
+end
+ns.Sound:Learn("raid1")
+equal(ns.learned.auras["instance:999999"], nil, "global built-in IDs are not learned again in another scope")
+ns.knownDispels = { { cures = { Curse = true, Poison = true, Disease = true, Magic = true } } }
+equal(#ns.Sound:ActiveSoundRecords(), 20, "all observed IDs are available with all cure schools")
+ns.Sound.activeScopeKey = "world:0"
+equal(#ns.Sound:ActiveSoundRecords(), 20, "Forever-wide IDs do not need a resolved current map")
 ns.isCamelot = false
 assert(loadfile("Catalog/Curated.lua"))()
 equal(ns.Sound.sources.Salve["map:1431"], nil, "Forever outdoor scopes are unavailable on Retail")
+equal(#ns.Sound:ActiveSoundRecords(), 0, "Forever-wide sounds are unavailable on Retail")
 ns.db.learnedDispelSounds = true
 ns.knownDispels = { { cures = { Magic = true, Disease = true, Curse = true, Poison = true } } }
 local bundledRecords = 0

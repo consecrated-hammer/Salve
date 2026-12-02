@@ -1552,6 +1552,214 @@ local scopes = {
 }
 
 if Salve.isCamelot then
+    scopes["global:0"] = {
+        name = "WoW Forever dispel sounds",
+        season = "WoW Forever outdoor debuffs",
+        seasonSource = "https://thewowdb.com/developers/",
+        coverage = "Reviewed outdoor observations; coverage is partial",
+        debuffs = {
+            {
+                spellID = 744,
+                dispelType = "Poison",
+                name = "Poison",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 3105,
+                dispelType = "Curse",
+                name = "Curse of Stalvan",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 3427,
+                dispelType = "Disease",
+                name = "Infected Wound",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 5416,
+                dispelType = "Poison",
+                name = "Venom Sting",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 6205,
+                dispelType = "Curse",
+                name = "Curse of Weakness",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 6909,
+                dispelType = "Curse",
+                name = "Curse of Thorns",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 6917,
+                dispelType = "Poison",
+                name = "Venom Spit",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 6946,
+                dispelType = "Curse",
+                name = "Curse of the Bleakheart",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 7068,
+                dispelType = "Curse",
+                name = "Veil of Shadow",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 7947,
+                dispelType = "Poison",
+                name = "Localized Toxin",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 7992,
+                dispelType = "Poison",
+                name = "Slowing Poison",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 8014,
+                dispelType = "Disease",
+                name = "Tetanus",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 8282,
+                dispelType = "Curse",
+                name = "Curse of Blood",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 10651,
+                dispelType = "Curse",
+                name = "Curse of the Eye",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 10653,
+                dispelType = "Curse",
+                name = "Curse of the Eye",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 11918,
+                dispelType = "Poison",
+                name = "Poison",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 13884,
+                dispelType = "Poison",
+                name = "Withering Poison",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 16231,
+                dispelType = "Curse",
+                name = "Curse of Recklessness",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 1308704,
+                dispelType = "Curse",
+                name = "Curse of the Eye",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 1308705,
+                dispelType = "Curse",
+                name = "Curse of the Eye",
+                verified = true,
+                provenance = {
+                    source = "Forever in-game observation; displayed aura ID and dispel school",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+        },
+    }
     scopes["map:1416"] = {
         name = "Alterac Mountains",
         season = "WoW Forever outdoor debuffs",

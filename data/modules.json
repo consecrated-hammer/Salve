@@ -62,6 +62,7 @@
       "forever_only": true,
       "coverage": "Reviewed outdoor observations; coverage is partial",
       "manifest_source": "https://thewowdb.com/developers/",
+      "global_sounds": [{ "id": 0, "name": "WoW Forever dispel sounds" }],
       "maps": [
         { "id": 1416, "name": "Alterac Mountains" },
         { "id": 1424, "name": "Hillsbrad Foothills" },

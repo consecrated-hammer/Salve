@@ -18,6 +18,7 @@ DEBUFFS_PATH = ROOT / "data" / "debuffs.csv"
 MOVEMENT_PATH = ROOT / "data" / "movement.csv"
 VALID_DISPELS = {"Magic", "Curse", "Disease", "Poison"}
 FOLDER_RE = re.compile(r"^Salve_Data_[A-Za-z0-9_]+$")
+DISPEL_SCOPES = (("instance", "instances"), ("map", "maps"), ("global", "global_sounds"))
 
 
 def lua_string(value: str) -> str:
@@ -52,10 +53,11 @@ def load_sources() -> tuple[dict, dict[str, list[dict]], dict[str, list[dict]], 
         if not isinstance(forever_only, bool):
             raise ValueError(f"forever_only must be a boolean for {folder}")
         all_ids: set[int] = set()
-        for scope_type, field in (("instance", "instances"), ("map", "maps")):
+        for scope_type, field in DISPEL_SCOPES:
             for scope in module.get(field, []):
                 scope["id"] = int(scope["id"])
-                if scope["id"] <= 0 or scope["id"] in all_ids:
+                valid_id = (forever_only and scope["id"] == 0) if scope_type == "global" else scope["id"] > 0
+                if not valid_id or scope["id"] in all_ids:
                     raise ValueError(f"invalid or duplicate scope in {folder}: {scope['id']}")
                 all_ids.add(scope["id"])
                 priority_key = (forever_only, scope_type, scope["id"], module["priority"])
@@ -84,8 +86,7 @@ def load_sources() -> tuple[dict, dict[str, list[dict]], dict[str, list[dict]], 
                 raise ValueError(f"line {line_number}: unknown module {folder}")
             row["instance_id"] = int(row["instance_id"])
             row["spell_id"] = int(row["spell_id"])
-            valid_scopes = {item["id"] for item in modules[folder].get("instances", [])}
-            valid_scopes.update(item["id"] for item in modules[folder].get("maps", []))
+            valid_scopes = {item["id"] for _, field in DISPEL_SCOPES for item in modules[folder].get(field, [])}
             if row["instance_id"] not in valid_scopes:
                 raise ValueError(
                     f"line {line_number}: instance {row['instance_id']} is not in {folder}"
@@ -104,6 +105,13 @@ def load_sources() -> tuple[dict, dict[str, list[dict]], dict[str, list[dict]], 
                 raise ValueError(f"line {line_number}: duplicate spell record {key}")
             seen.add(key)
             records[folder].append(row)
+
+    for folder, rows in records.items():
+        global_schools = {row["spell_id"]: row["dispel_type"] for row in rows if row["instance_id"] == 0}
+        for row in rows:
+            global_school = global_schools.get(row["spell_id"])
+            if global_school and row["dispel_type"] != global_school:
+                raise ValueError(f"{folder}: conflicting global and local schools for spell {row['spell_id']}")
 
     movement_seen: set[tuple[str, int, int]] = set()
     with MOVEMENT_PATH.open(newline="", encoding="utf-8") as handle:
@@ -142,7 +150,7 @@ def render_data(modules: dict[str, dict], records: dict[str, list[dict]],
         by_scope: dict[int, list[dict]] = defaultdict(list)
         for record in records[folder]:
             by_scope[record["instance_id"]].append(record)
-        for scope_type, field in (("instance", "instances"), ("map", "maps")):
+        for scope_type, field in DISPEL_SCOPES:
             for scope in module.get(field, []):
                 key = module.get("forever_only", False), f"{scope_type}:{scope['id']}"
                 current = selected.get(key)
