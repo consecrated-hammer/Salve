@@ -151,6 +151,15 @@ local function clearIfMovementRemoved()
     if ns.Panel then ns.Panel:SetMovementPrompt(nil, false) end
 end
 
+local function refreshZoneState()
+    if ns.MovementDetection then ns.MovementDetection:Reset() end
+    if ns.Panel then ns.Panel:SetMovementPrompt(nil, false) end
+    if ns.SelfAlert and ns.SelfAlert.Update then ns.SelfAlert:Update() end
+    if ns.Options.RefreshTroubleshooting then ns.Options.RefreshTroubleshooting() end
+    ns.RequestRebuild()
+    if ns.Attach then ns.Attach:RosterChanged() end
+end
+
 frame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     if event == "ADDON_LOADED" then
         if arg1 ~= addonName then return end
@@ -181,14 +190,11 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
         if ns.MovementDetection then ns.MovementDetection:Reset() end
         if ns.Panel then ns.Panel:SetMovementPrompt(nil, false) end
 
-    elseif event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
-        if ns.MovementDetection then ns.MovementDetection:Reset() end
-        if ns.Panel then ns.Panel:SetMovementPrompt(nil, false) end
-        ns.Sound:ActivateCurrentInstance()
-        if ns.SelfAlert and ns.SelfAlert.Update then ns.SelfAlert:Update() end
-        if ns.Options.RefreshTroubleshooting then ns.Options.RefreshTroubleshooting() end
-        ns.RequestRebuild()
-        if ns.Attach then ns.Attach:RosterChanged() end
+    elseif event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA"
+        or event == "ZONE_CHANGED" or event == "ZONE_CHANGED_INDOORS" then
+        local minorZoneChange = event == "ZONE_CHANGED" or event == "ZONE_CHANGED_INDOORS"
+        if not ns.Sound:ActivateCurrentInstance(minorZoneChange) and minorZoneChange then return end
+        refreshZoneState()
 
     elseif event == "GROUP_ROSTER_UPDATE" then
         ns.Sound:OnRosterChanged()
@@ -297,7 +303,8 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
         -- Retry on the next tick; if ordinary combat lockdown is still active,
         -- RequestRebuild leaves the work queued for PLAYER_REGEN_ENABLED.
         C_Timer.After(0, function()
-            ns.Sound:FlushPending()
+            if ns.Sound:FlushPending() then refreshZoneState() end
+            ns.Sound:FlushPendingLearning()
             ns.FlushPending()
             -- Hosts re-lay out after combat too; measure again once they have.
             if ns.Attach then ns.Attach:HostChanged() end
@@ -312,8 +319,8 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
         --   boxes against a frame that is still moving.
         if ns.pendingDragStop then ns.Handle:Release() end
         if ns.Bindings and ns.Bindings.RetireCombined then ns.Bindings:RetireCombined() end
+        if ns.Sound:FlushPending() then refreshZoneState() end
         ns.Sound:FlushPendingLearning()
-        ns.Sound:FlushPending()
         ns.FlushPending()
         -- A reset requested mid-fight was deferred rather than erroring.
         if ns.deferredPosition then ns.Panel:ApplyPosition() end
@@ -338,6 +345,8 @@ for _, e in ipairs({
     "PLAYER_LEAVING_WORLD",
     "PLAYER_ENTERING_WORLD",
     "ZONE_CHANGED_NEW_AREA",
+    "ZONE_CHANGED",
+    "ZONE_CHANGED_INDOORS",
     "GROUP_ROSTER_UPDATE",
     "PLAYER_SPECIALIZATION_CHANGED",
     "SPELLS_CHANGED",

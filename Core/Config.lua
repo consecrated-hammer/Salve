@@ -162,13 +162,13 @@ ns.defaults = {
     visibilityMode = "ALWAYS",
     visibility     = {},
 
-    -- Alert sound. Typed spell IDs come from Salve's built-in catalogue for
-    -- the current instance.
+    -- Dispel sounds use spell IDs for the current instance or outdoor map.
     -- `soundEnabled` remains as a migrated compatibility key. The two alert
     -- paths are independently useful: a player may want native dispel sounds
     -- without a warning for every verified snare.
     soundEnabled  = false,
     dispelSoundEnabled = false,
+    learnedDispelSounds = true,
     movementSoundEnabled = false,
     movementAlertsEnabled = true,
     inferredSlowAlertsEnabled = false,
@@ -257,7 +257,7 @@ local function normalizePreferences(db)
         "tooltipSpellDescriptions", "tooltipDebuff", "showDispelTypeIcon", "showStacks", "useClassColours",
         "showWhenClean", "showHandle", "bindingsCustom", "clickAuditEnabled", "unitSecrecyLog", "extraCellSkipGroup",
         "showOwnPet", "showPartyPets",
-        "soundEnabled", "dispelSoundEnabled", "movementSoundEnabled", "movementTextNotification",
+        "soundEnabled", "dispelSoundEnabled", "learnedDispelSounds", "movementSoundEnabled", "movementTextNotification",
         "movementAlertsEnabled", "inferredSlowAlertsEnabled",
         "selfDispelNotification", "sortReverse", "cooldownBar", "cooldownBarShowReady",
         "cooldownBarMatchPanel", "lockoutIcons", "hideOnFlights" }) do
@@ -615,7 +615,7 @@ function ns.Set(key, value)
         return
     end
 
-    if key == "soundEnabled" or key == "dispelSoundEnabled"
+    if key == "soundEnabled" or key == "dispelSoundEnabled" or key == "learnedDispelSounds"
         or key == "movementSoundEnabled" or key == "soundChannel" or key == "soundFile" then
         if ns.Sound then ns.Sound:OnSettingChanged(key) end
         return

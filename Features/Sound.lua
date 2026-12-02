@@ -5,8 +5,8 @@ local addonName, ns = ...
 -- ============================================================
 -- C_UnitAuras.AddAuraSound is the only native route that works for private
 -- auras. It accepts a unit token and one spell ID -- never an aura filter -- so
--- Salve keeps a small, typed catalogue in Catalog/Curated.lua and selects only the
--- current instance or outdoor map's records for registration. See data/modules.json.
+-- Salve selects typed catalogue and learned spell IDs for the current instance
+-- or outdoor map. See data/modules.json for the built-in catalogue.
 
 ns.Sound = {}
 local Sound = ns.Sound
@@ -55,7 +55,9 @@ Sound.Plain = plain
 
 local function currentInstance()
     if not GetInstanceInfo then return "World", 0 end
-    local name, _, _, _, _, _, _, instanceID = GetInstanceInfo()
+    local name, instanceType, _, _, _, _, _, instanceID = GetInstanceInfo()
+    -- Outdoors, the engine can return the continent's world-map ID.
+    if instanceType == "none" then return name or "World", 0 end
     return name or "World", tonumber(instanceID) or 0
 end
 
@@ -65,7 +67,7 @@ local function currentScope(instanceName, instanceID)
     end
 
     local mapID = C_Map and C_Map.GetBestMapForUnit
-        and tonumber(C_Map.GetBestMapForUnit("player"))
+        and tonumber(plain(C_Map.GetBestMapForUnit("player")))
     local mapInfo = mapID and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
     if mapID then
         return "map:" .. mapID,
@@ -178,16 +180,22 @@ local function movementSoundEnabled()
     return ns.db.soundEnabled == true
 end
 
-function Sound:ActivateCurrentInstance()
+function Sound:ActivateCurrentInstance(onlyIfChanged)
+    if onlyIfChanged then
+        local name, id = currentInstance()
+        if currentScope(name, id) == self.activeScopeKey then return false end
+    end
     if registrationUnsafe() then
         activationPending = true
         return
     end
     activationPending = false
 
-    self.activeInstanceName, self.activeInstanceID = currentInstance()
+    local instanceName, instanceID = currentInstance()
+    local scopeKey, scopeName, scopeType, scopeID = currentScope(instanceName, instanceID)
+    self.activeInstanceName, self.activeInstanceID = instanceName, instanceID
     self.activeScopeKey, self.activeScopeName, self.activeScopeType, self.activeScopeID =
-        currentScope(self.activeInstanceName, self.activeInstanceID)
+        scopeKey, scopeName, scopeType, scopeID
 
     -- ☠ Changing zone RE-SCOPES learning; it never switches it off. Doing so
     --   defeated the whole point for movement data, which only
@@ -206,6 +214,7 @@ function Sound:ActivateCurrentInstance()
     self:PruneLearned(self.activeScopeKey)
     self:Refresh()
     self:UpdateLearnRegistration()
+    return true
 end
 
 -- The cell overlay is deliberately stricter than sounds and learning: it may
@@ -235,10 +244,15 @@ function Sound:ActiveCuratedRecords()
     return records
 end
 
--- Sound candidates use the pre-dev1 catalogue policy: current scope, verified
--- metadata and a known cure for that school. This is not a live dispellability
--- test; keep learned-only observations out of native sound registrations.
+local function learnedSoundsEnabled()
+    return ns.db and ns.db.learnedDispelSounds ~= false
+end
+
 function Sound:ActiveSoundRecords()
+    -- Observations without a map or instance cannot be scoped to a location.
+    if learnedSoundsEnabled() and self.activeScopeKey ~= "world:0" then
+        return self:ActiveRecords()
+    end
     return self:ActiveCuratedRecords()
 end
 
@@ -268,14 +282,16 @@ function Sound:ActiveRecords()
     local function add(record)
         if type(record) ~= "table" then return end
         local spellID = tonumber(record.spellID)
-        if spellID and cures[record.dispelType] and not seen[spellID] then
+        if spellID and spellID > 0 and spellID % 1 == 0 and cures[record.dispelType]
+            and not seen[spellID] and not self:KnownCurated(self.activeScopeKey, spellID) then
             seen[spellID] = true
-            records[#records + 1] = record
+            records[#records + 1] = type(record.spellID) == "number" and record
+                or { spellID = spellID, dispelType = record.dispelType, name = record.name }
         end
     end
 
     local bucket = ns.learned and ns.learned.auras and ns.learned.auras[self.activeScopeKey]
-    if bucket and type(bucket.spells) == "table" then
+    if type(bucket) == "table" and type(bucket.spells) == "table" then
         for _, record in pairs(bucket.spells) do add(record) end
     end
 
@@ -347,7 +363,7 @@ function Sound:Refresh()
 
     -- Native aura sounds are registered by spell ID only. Unlike the cell
     -- overlay, that API accepts no RAID_PLAYER_DISPELLABLE predicate. Use the
-    -- scope/cure-matched built-in catalogue; never auto-promote learned records.
+    -- scope/cure-matched list of known IDs.
     local records = self:ActiveSoundRecords()
     local units = self:CurrentUnitTokens()
     ns.AppendMonitoredPets(units)
@@ -400,17 +416,20 @@ end
 
 function Sound:FlushPending()
     if activationPending then
+        local previousScope = self.activeScopeKey
         self:ActivateCurrentInstance()
+        return self.activeScopeKey ~= previousScope
     elseif refreshPending then
         self:Refresh()
     end
 end
 
 function Sound:FlushPendingLearning()
+    if activationPending then return end
     local pending = self.pendingLearnUnits
     self.pendingLearnUnits = {}
-    for unit in pairs(pending) do
-        self:Learn(unit)
+    for unit, scopeKey in pairs(pending) do
+        if scopeKey == false or scopeKey == self.activeScopeKey then self:Learn(unit) end
     end
 end
 
@@ -431,7 +450,7 @@ function Sound:OnSettingChanged(key)
         -- must make it inactive and remove all registrations.
         self:ActivateCurrentInstance()
     elseif key ~= "movementSoundEnabled" then
-        -- Channel/file changes only replace existing native registrations.
+        -- Learned opt-out, channel and file changes only rebuild registrations.
         self:RequestRefresh()
     end
 end
@@ -524,6 +543,11 @@ end
 function Sound:Learn(unit)
     if not (ns.db and self.learnUnits and self.learnUnits[unit]) then return end
     if not C_UnitAuras or not C_UnitAuras.GetAuraDataByIndex then return end
+    if activationPending then
+        -- Read this unit once the new location is active, without using the old scope.
+        self.pendingLearnUnits[unit] = false
+        return
+    end
 
     -- Midnight makes aura lookups secret while the observed unit is in combat.
     -- Calling the getter at all in that state raises a taint error before an
@@ -531,7 +555,7 @@ function Sound:Learn(unit)
     -- deferred observation and retry after PLAYER_REGEN_ENABLED instead.
     if (InCombatLockdown and InCombatLockdown())
         or (UnitAffectingCombat and UnitAffectingCombat(unit)) then
-        self.pendingLearnUnits[unit] = true
+        self.pendingLearnUnits[unit] = self.activeScopeKey
         return
     end
 
@@ -543,7 +567,7 @@ function Sound:Learn(unit)
         local ok, result = pcall(C_UnitAuras.GetAuraDataByIndex,
             unit, index, ns.DISPELLABLE_FILTER)
         if not ok then
-            self.pendingLearnUnits[unit] = true
+            self.pendingLearnUnits[unit] = self.activeScopeKey
             return
         end
         local aura = plain(result)
@@ -576,7 +600,9 @@ function Sound:Learn(unit)
                     ns.Print(("learned |cffffd100%d|r  %s (%s) in %s"):format(
                         spellID, tostring(name or "?"), dispelType, self.activeScopeName))
                 end
-                if dispelSoundEnabled() then self:ScheduleRefresh() end
+                if dispelSoundEnabled() and learnedSoundsEnabled() and self.activeScopeKey ~= "world:0" then
+                    self:ScheduleRefresh()
+                end
             end
         end
     end
@@ -635,6 +661,7 @@ end
 function Sound:Report()
     ns.Print("sound report")
     ns.Print("  dispel sound: " .. (dispelSoundEnabled() and "yes" or "no"))
+    ns.Print("  include learned debuffs: " .. (learnedSoundsEnabled() and "yes" or "no"))
     ns.Print("  snare-removal sound: " .. (movementSoundEnabled() and "yes" or "no"))
     ns.Print("  learning: always on")
     ns.Print("  instance: " .. tostring(self.activeInstanceName) .. " ("

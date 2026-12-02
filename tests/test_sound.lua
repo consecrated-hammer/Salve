@@ -33,9 +33,10 @@ function ns.StructuralChangesUnsafe()
     return InCombatLockdown() or encounterActive
 end
 local currentInstanceName, currentInstanceID = "Test Instance", 2993
+local currentInstanceType
 local currentMapID, currentMapName = 42, "Duskwood"
 GetInstanceInfo = function()
-    return currentInstanceName, nil, nil, nil, nil, nil, nil, currentInstanceID
+    return currentInstanceName, currentInstanceType, nil, nil, nil, nil, nil, currentInstanceID
 end
 C_Map = {
     GetBestMapForUnit = function() return currentMapID end,
@@ -51,7 +52,7 @@ PlaySoundFile = function(file, channel)
     return true
 end
 Enum = { UnitAuraSoundTrigger = { Added = 0 } }
-local createdFrames = {}
+local createdFrames, refreshTimer = {}, nil
 CreateFrame = function()
     local frame = { event = nil, unit = nil, script = nil }
     function frame:SetScript(_, callback) self.script = callback end
@@ -67,6 +68,7 @@ end
 _G.SalveEventFrame = { UnregisterEvent = function() end }
 C_Timer = {
     NewTimer = function(_, callback)
+        refreshTimer = callback
         return { Cancel = function() end, callback = callback }
     end,
 }
@@ -228,7 +230,7 @@ InCombatLockdown = function() return true end
 UnitAffectingCombat = function() return true end
 ns.Sound:Learn("raid1")
 equal(auraReads, 0, "learning never reads secret combat auras")
-equal(ns.Sound.pendingLearnUnits.raid1, true, "combat learning defers the unit")
+equal(ns.Sound.pendingLearnUnits.raid1, "map:42", "combat learning defers the unit in its current scope")
 
 InCombatLockdown = function() return false end
 UnitAffectingCombat = function() return false end
@@ -243,15 +245,18 @@ C_UnitAuras.GetAuraDataByIndex = function()
     error("secret aura")
 end
 ns.Sound:Learn("raid1")
-equal(ns.Sound.pendingLearnUnits.raid1, true, "unexpected secret lookup is contained")
+equal(ns.Sound.pendingLearnUnits.raid1, "map:42", "unexpected secret lookup is contained")
 ns.Sound:SetLearning(false, true)
-equal(ns.Sound.pendingLearnUnits.raid1, true,
+equal(ns.Sound.pendingLearnUnits.raid1, "map:42",
     "compatibility call cannot discard deferred learning")
 
 currentMapID, currentMapName = 43, "Westfall"
 ns.Sound:ActivateCurrentInstance()
 equal(ns.db.learnMode, true, "learning keeps running across a scope change")
 equal(ns.Sound.learningScopeKey, ns.Sound.activeScopeKey, "learning re-scoped to the new zone")
+C_UnitAuras.GetAuraDataByIndex = function() error("old scoped scan should be discarded") end
+ns.Sound:FlushPendingLearning()
+equal(next(ns.Sound.pendingLearnUnits), nil, "deferred scan from another zone does not carry over")
 -- The listener STAYS registered across a scope change. Dropping it was the
 -- mechanism behind the old self-disabling behaviour; learning now follows you
 -- from zone to zone, which is the point for movement-impairing effects.
@@ -260,16 +265,76 @@ for index = 1, 5 do
         "scope change keeps listener " .. index .. " registered")
 end
 
--- Restoration regression: learned-only observations must stay silent, while
--- the actual bundled catalogue must register normal cure-matched sounds.
+-- Learned sounds default on for existing saves, even without built-in data.
 ns.learned.auras["map:43"] = { spells = {
-    [900001] = { spellID = 900001, dispelType = "Disease", verified = true },
+    [900001] = { spellID = 900001, dispelType = "Disease" },
+    [900002] = { spellID = 900002, dispelType = "Curse" },
 } }
 ns.db.dispelSoundEnabled = true
 ns.Sound:RequestRefresh()
-equal(#ns.Sound:ActiveRecords(), 1, "learned observation remains available for review")
-equal(#ns.Sound:ActiveSoundRecords(), 0, "learned-only record is not a sound candidate")
-equal(ns.Sound.registered, 0, "learned-only record creates no native registration")
+equal(#ns.Sound:ActiveSoundRecords(), 1, "learned alerts default on and require a known cure")
+equal(ns.Sound.registered, 5, "learned-only record registers for current units")
+equal(added[#added].spellID, 900001, "learned spell ID is passed to the native API")
+equal(#ns.Sound:ActiveCuratedRecords(), 0, "learned spells do not enter the curated cell overlay")
+ns.db.learnedDispelSounds = false
+ns.Sound:OnSettingChanged("learnedDispelSounds")
+equal(#ns.Sound:ActiveRecords(), 1, "opting out keeps learned observations")
+equal(ns.Sound.registered, 0, "opting out removes learned registrations")
+ns.db.learnedDispelSounds = true
+ns.Sound:OnSettingChanged("learnedDispelSounds")
+equal(ns.Sound.registered, 5, "re-enabling learned alerts restores registrations")
+
+currentMapID = 42
+ns.Sound:ActivateCurrentInstance()
+equal(ns.Sound.registered, 10, "current map's learned spell joins the built-in alert")
+ns.learned.auras["map:42"].spells[2002] = { spellID = 2002, dispelType = "Disease" }
+ns.Sound:RequestRefresh()
+equal(ns.Sound.registered, 10, "a duplicate learned observation never double-registers a built-in alert")
+ns.db.learnedDispelSounds = false
+ns.Sound:OnSettingChanged("learnedDispelSounds")
+equal(ns.Sound.registered, 5, "opting out preserves the built-in alert")
+ns.db.learnedDispelSounds = true
+C_UnitAuras.GetAuraDataByIndex = function(_, index)
+    if index == 1 then return { spellId = 900003, name = "New aura", dispelName = "Disease" } end
+end
+ns.Sound:Learn("raid1")
+equal(ns.Sound.registered, 5, "learning does not immediately play the sound")
+assert(refreshTimer, "new matching observation schedules native registration")
+refreshTimer()
+equal(ns.Sound.registered, 15, "safe refresh includes the new observation on future applications")
+ns.Sound:ClearLearned()
+equal(ns.Sound.registered, 5, "clearing learned data leaves the curated sound registered")
+
+currentMapID = nil
+ns.learned.auras["world:0"] = { spells = { { spellID = 900004, dispelType = "Disease" } } }
+ns.Sound:ActivateCurrentInstance()
+equal(ns.Sound.registered, 0, "unscoped observations do not alert throughout the outdoor world")
+currentInstanceName, currentInstanceID, currentInstanceType = "Kalimdor", 1, "none"
+currentMapID = 46
+ns.learned.auras["instance:1"] = { spells = { { spellID = 900005, dispelType = "Disease" } } }
+ns.Sound:ActivateCurrentInstance()
+equal(ns.Sound.activeScopeKey, "map:46", "outdoors use the UI map rather than the continent ID")
+equal(ns.Sound.registered, 0, "old continent-wide observations do not register")
+equal(ns.Sound:ActivateCurrentInstance(true), false, "minor zone changes do not rebuild the same scope")
+InCombatLockdown = function() return true end
+ns.Sound:Learn("raid1")
+currentMapID = 47
+ns.Sound:ActivateCurrentInstance(true)
+ns.Sound:Learn("raid2")
+InCombatLockdown = function() return false end
+local beforePendingReads = 0
+C_UnitAuras.GetAuraDataByIndex = function(unit)
+    equal(unit, "raid2", "only the observation queued after changing maps is read")
+    beforePendingReads = beforePendingReads + 1
+end
+ns.Sound:FlushPendingLearning()
+equal(ns.Sound.pendingLearnUnits.raid1, "map:46", "deferred reads wait for the deferred scope change")
+equal(ns.Sound:FlushPending(), true, "deferred scope change requests zone state refresh")
+ns.Sound:FlushPendingLearning()
+equal(ns.Sound.activeScopeKey, "map:47", "minor zone changes can select a different map")
+equal(next(ns.Sound.pendingLearnUnits), nil, "old map reads are dropped after the new map activates")
+equal(beforePendingReads, 1, "new-scope observation is read after applying the new map")
+currentInstanceName, currentInstanceID, currentInstanceType = "World", 0, nil
 
 Salve = ns
 assert(loadfile("Catalog/Curated.lua"))()
@@ -279,7 +344,7 @@ for scopeKey in pairs(ns.Sound.sources.Salve) do
     ns.Sound.activeScopeKey = scopeKey
     local records = ns.Sound:ActiveCuratedRecords()
     bundledRecords = bundledRecords + #records
-    equal(#ns.Sound:ActiveSoundRecords(), #records, "pre-dev1 catalogue sound candidates restored")
+    equal(#ns.Sound:ActiveSoundRecords(), #records, "the bundled catalogue remains a sound candidate")
     ns.Sound:RequestRefresh()
     equal(ns.Sound.registered, #records * 5, "native sounds registered for all five raid units")
 end

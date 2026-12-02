@@ -37,6 +37,7 @@ local function buildReport()
             .. " (" .. tostring(ns.Sound.activeInstanceID or 0) .. ")",
         "Data: " .. moduleStatus(),
         "Dispel sound: " .. yesNo(dispelSound),
+        "Include learned debuffs: " .. yesNo(ns.db.learnedDispelSounds ~= false),
         "Snare-removal sound: " .. yesNo(movementSound),
         "Movement alerts (beta): " .. yesNo(ns.db.movementAlertsEnabled ~= false),
         "Inferred slows (beta): " .. yesNo(ns.db.inferredSlowAlertsEnabled == true),
@@ -50,7 +51,7 @@ local function buildReport()
         "Cures: " .. ns.CuresText(ns.Sound:CurrentCures()),
         "Catalogue + learned spell IDs: " .. tostring(#ns.Sound:ActiveRecords()),
         "Sound-candidate spell IDs: " .. tostring(#ns.Sound:ActiveSoundRecords()),
-        "Dispel sound policy: built-in catalogue and known cure school; not a live dispellability check",
+        "Dispel sound policy: scoped spell IDs and known cure schools",
         "Movement sound policy: verified removal candidate and matching enabled ability only",
         "Sound registrations: " .. tostring(ns.Sound.registered)
             .. "/" .. tostring(ns.Sound.expected),

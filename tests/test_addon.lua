@@ -456,6 +456,9 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     end
     equal(ns.db.learningScopeMessages, true, toc .. ": scope messages start enabled")
     equal(ns.db.learningDiscoveryMessages, true, toc .. ": discovery messages start enabled")
+    equal(ns.db.learnedDispelSounds, true, toc .. ": learned dispel sounds start enabled")
+    clickText("Include learned debuffs")
+    equal(ns.db.learnedDispelSounds, false, toc .. ": learned alerts can be disabled independently")
     clickText("Announce new learning zone")
     clickText("Show newly learned spells")
     equal(ns.db.learningScopeMessages, false, toc .. ": scope message checkbox saves false")
@@ -466,6 +469,7 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     wow.Click(ns.HammerCore.Dialog.frame.accept)
     equal(ns.db.learningScopeMessages, true, toc .. ": Reset alerts restores scope messages")
     equal(ns.db.learningDiscoveryMessages, true, toc .. ": Reset alerts restores discovery messages")
+    equal(ns.db.learnedDispelSounds, true, toc .. ": Reset alerts restores learned dispel sounds")
     equal(ns.db.soundChannel, "Master", toc .. ": Reset alerts restores the sound channel")
     equal(ns.db.selfDispelNotification, true, toc .. ": Reset alerts restores the self-dispel text")
 

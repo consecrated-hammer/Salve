@@ -24,12 +24,16 @@ HC.Settings:NewPage({
     local dispel = section("Dispel alerts", function(frame, y)
         local row
         row, y = O.Check(frame, "Play dispel alert sound",
-            "Plays when a debuff from Salve's list for this dungeon or raid lands and you can dispel it. Debuffs Salve learned on its own stay silent.", y,
+            "Plays for known debuffs in this zone or instance when you know a matching dispel.", y,
             function() return soundEnabled("dispelSoundEnabled") end,
             function(value) ns.Set("dispelSoundEnabled", value) end)
         local test = O.CellAction(row, "Test", 52, "Play the dispel alert.")
         test:SetScript("OnClick", function() ns.Sound:Test() end)
         panel.hcRefresh[#panel.hcRefresh + 1] = function() test:SetShown(soundEnabled("dispelSoundEnabled")) end
+        _, y = O.Check(frame, "Include learned debuffs",
+            "When dispel sounds are on, also alert for debuffs Salve has learned in this zone or instance. Once learned, a later application can play a sound.", y,
+            function() return db.learnedDispelSounds ~= false end,
+            function(value) ns.Set("learnedDispelSounds", value) end)
         _, y = O.Check(frame, "Show self-dispel combat text",
             "Shows a message when a boss debuff you should dispel off yourself lands on you.", y,
             function() return db.selfDispelNotification end,
@@ -144,7 +148,7 @@ HC.Settings:NewPage({
     end)
     section(nil, function(frame, y)
         _, y = O.PageReset(frame, y, function()
-            for _, key in ipairs({ "soundEnabled", "dispelSoundEnabled", "selfDispelNotification", "learningScopeMessages",
+            for _, key in ipairs({ "soundEnabled", "dispelSoundEnabled", "learnedDispelSounds", "selfDispelNotification", "learningScopeMessages",
                 "learningDiscoveryMessages", "soundChannel", "soundFile", "movementAlertsEnabled", "inferredSlowAlertsEnabled",
                 "movementSoundEnabled", "movementTextNotification", "movementTextOutput", "movementChatWindow", "movementTextX", "movementTextY" }) do
                 ns.Set(key, ns.defaults[key])

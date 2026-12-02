@@ -245,9 +245,11 @@ equal(ns.defaults.bindings.injected, nil, "repaired table defaults are not share
 
 
 SalveDB.learningScopeMessages, SalveDB.learningDiscoveryMessages = false, false
+SalveDB.learnedDispelSounds = false
 ns.InitConfig()
 equal(ns.db.learningScopeMessages, false, "muted scope notices survive reload")
 equal(ns.db.learningDiscoveryMessages, false, "muted discovery notices survive reload")
+equal(ns.db.learnedDispelSounds, false, "learned sound opt-out survives reload")
 equal(ns.db.learnMode, true, "muted notices never disable learning")
 
 ns.Set("movementAlertsEnabled", false)

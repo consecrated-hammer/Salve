@@ -16,6 +16,7 @@ local rebuilds = 0
 local dispelRefreshes = 0
 local petRosterRefreshes = 0
 local pendingFlushes = 0
+local learningFlushes = 0
 local movementWarnings = 0
 local movementTextAlerts = 0
 local movementPrompts = 0
@@ -78,6 +79,10 @@ local ns = {
         RequestRefresh = function() petRosterRefreshes = petRosterRefreshes + 1 end,
         OnDispelChanged = function() dispelRefreshes = dispelRefreshes + 1 end,
         FlushPending = function() pendingFlushes = pendingFlushes + 1 end,
+        FlushPendingLearning = function()
+            equal(pendingFlushes, 1, "deferred sound scope applies before aura learning")
+            learningFlushes = learningFlushes + 1
+        end,
         PlayMovementWarning = function() movementWarnings = movementWarnings + 1 end,
     },
     MovementAlert = {
@@ -159,6 +164,7 @@ equal(#timers, 1, "encounter end schedules one deferred structural flush")
 timers[1].callback()
 equal(pendingFlushes, 2,
     "encounter end releases queued sound and panel structural work")
+equal(learningFlushes, 1, "encounter end flushes deferred aura learning")
 
 handler(nil, "SPELLS_CHANGED")
 equal(optionsRefreshes, 1,
