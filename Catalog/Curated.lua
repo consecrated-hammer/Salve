@@ -7,7 +7,7 @@ end
 
 if not Salve.Sound or not Salve.Sound.RegisterData then return end
 
-Salve.Sound:RegisterData("Salve", {
+local scopes = {
     ["instance:658"] = {
         name = "Pit of Saron",
         season = "Midnight Season 1",
@@ -1549,4 +1549,215 @@ Salve.Sound:RegisterData("Salve", {
             },
         },
     },
-})
+}
+
+if Salve.isCamelot then
+    scopes["map:1416"] = {
+        name = "Alterac Mountains",
+        season = "WoW Forever outdoor debuffs",
+        seasonSource = "https://thewowdb.com/developers/",
+        coverage = "Reviewed outdoor observations; coverage is partial",
+        debuffs = {
+            {
+                spellID = 744,
+                dispelType = "Poison",
+                name = "Poison",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1416 in-game observation; TheWoWDB spell 744; Syndicate Assassin and Thief legacy NPC data",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+        },
+    }
+    scopes["map:1424"] = {
+        name = "Hillsbrad Foothills",
+        season = "WoW Forever outdoor debuffs",
+        seasonSource = "https://thewowdb.com/developers/",
+        coverage = "Reviewed outdoor observations; coverage is partial",
+        debuffs = {
+            {
+                spellID = 744,
+                dispelType = "Poison",
+                name = "Poison",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1424 in-game observation; TheWoWDB spell 744; Syndicate Rogue legacy NPC data",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+        },
+    }
+    scopes["map:1429"] = {
+        name = "Elwynn Forest",
+        season = "WoW Forever outdoor debuffs",
+        seasonSource = "https://thewowdb.com/developers/",
+        coverage = "Reviewed outdoor observations; coverage is partial",
+        debuffs = {
+            {
+                spellID = 11918,
+                dispelType = "Poison",
+                name = "Poison",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1429 in-game observation; TheWoWDB spell 11918; Morgaine the Sly Classic combat list",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+        },
+    }
+    scopes["map:1431"] = {
+        name = "Duskwood",
+        season = "WoW Forever outdoor debuffs",
+        seasonSource = "https://thewowdb.com/developers/",
+        coverage = "Reviewed outdoor observations; coverage is partial",
+        debuffs = {
+            {
+                spellID = 744,
+                dispelType = "Poison",
+                name = "Poison",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1431 in-game observation; TheWoWDB spell 744; Venom Web Spider legacy NPC data",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 7992,
+                dispelType = "Poison",
+                name = "Slowing Poison",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1431 in-game observation; TheWoWDB spell 7992; Defias Night Blade Classic proc 8601",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 8282,
+                dispelType = "Curse",
+                name = "Curse of Blood",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1431 in-game observation; Forever spell data; Insane Ghoul Classic combat list",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+        },
+    }
+    scopes["map:1432"] = {
+        name = "Loch Modan",
+        season = "WoW Forever outdoor debuffs",
+        seasonSource = "https://thewowdb.com/developers/",
+        coverage = "Reviewed outdoor observations; coverage is partial",
+        debuffs = {
+            {
+                spellID = 8014,
+                dispelType = "Disease",
+                name = "Tetanus",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1432 in-game observation; TheWoWDB spell 8014; Mountain Buzzard Classic combat list",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+        },
+    }
+    scopes["map:1433"] = {
+        name = "Redridge Mountains",
+        season = "WoW Forever outdoor debuffs",
+        seasonSource = "https://thewowdb.com/developers/",
+        coverage = "Reviewed outdoor observations; coverage is partial",
+        debuffs = {
+            {
+                spellID = 744,
+                dispelType = "Poison",
+                name = "Poison",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1433 in-game observation; TheWoWDB spell 744; Chatter legacy NPC data",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 6205,
+                dispelType = "Curse",
+                name = "Curse of Weakness",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1433 in-game observation; TheWoWDB spell 6205; Shadowhide Darkweaver legacy NPC data",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+        },
+    }
+    scopes["map:1437"] = {
+        name = "Wetlands",
+        season = "WoW Forever outdoor debuffs",
+        seasonSource = "https://thewowdb.com/developers/",
+        coverage = "Reviewed outdoor observations; coverage is partial",
+        debuffs = {
+            {
+                spellID = 744,
+                dispelType = "Poison",
+                name = "Poison",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1437 in-game observation; TheWoWDB spell 744; Bluegill Forager legacy NPC data",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 6205,
+                dispelType = "Curse",
+                name = "Curse of Weakness",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1437 in-game observation; TheWoWDB spell 6205; Dragonmaw Bonewarder legacy NPC data",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 10651,
+                dispelType = "Curse",
+                name = "Curse of the Eye",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1437 in-game observation; TheWoWDB spell 10651; Cursed Marine Eye of Paleth",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 10653,
+                dispelType = "Curse",
+                name = "Curse of the Eye",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1437 in-game observation; Forever spell data; Cursed Marine Eye of Paleth",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 1308704,
+                dispelType = "Curse",
+                name = "Curse of the Eye",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1437 in-game observation; Forever spell data; Cursed Marine Eye of Paleth",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+            {
+                spellID = 1308705,
+                dispelType = "Curse",
+                name = "Curse of the Eye",
+                verified = true,
+                provenance = {
+                    source = "Forever map:1437 in-game observation; TheWoWDB spell 1308705; Cursed Marine Eye of Paleth",
+                    build = "WoW Forever live; exact observation build unknown",
+                },
+            },
+        },
+    }
+end
+
+Salve.Sound:RegisterData("Salve", scopes)

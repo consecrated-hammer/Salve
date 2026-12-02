@@ -337,7 +337,27 @@ equal(beforePendingReads, 1, "new-scope observation is read after applying the n
 currentInstanceName, currentInstanceID, currentInstanceType = "World", 0, nil
 
 Salve = ns
+ns.isCamelot = true
 assert(loadfile("Catalog/Curated.lua"))()
+ns.db.learnedDispelSounds = false
+ns.Sound.activeScopeKey = "map:1431"
+ns.knownDispels = { { cures = { Curse = true } } }
+equal(#ns.Sound:ActiveSoundRecords(), 1, "Forever Duskwood gets the built-in curse with learned alerts off")
+equal(ns.Sound:ActiveSoundRecords()[1].spellID, 8282, "Forever uses the observed Curse of Blood aura ID")
+local beforeDuskwood = #added
+ns.Sound:RequestRefresh()
+equal(#added - beforeDuskwood, 5, "built-in Forever aura registers once per current raid unit")
+equal(added[#added].spellID, 8282, "native registration receives Curse of Blood")
+ns.Sound.activeScopeKey = "map:1437"
+equal(#ns.Sound:ActiveSoundRecords(), 5, "Wetlands gets the four observed Eye variants and Curse of Weakness")
+ns.Sound.activeScopeKey = "map:1432"
+equal(#ns.Sound:ActiveSoundRecords(), 0, "no matching cure means no Loch Modan alert")
+ns.Sound.activeScopeKey = "map:1453"
+equal(#ns.Sound:ActiveSoundRecords(), 0, "a carryover-only city observation is not built in")
+ns.isCamelot = false
+assert(loadfile("Catalog/Curated.lua"))()
+equal(ns.Sound.sources.Salve["map:1431"], nil, "Forever outdoor scopes are unavailable on Retail")
+ns.db.learnedDispelSounds = true
 ns.knownDispels = { { cures = { Magic = true, Disease = true, Curse = true, Poison = true } } }
 local bundledRecords = 0
 for scopeKey in pairs(ns.Sound.sources.Salve) do

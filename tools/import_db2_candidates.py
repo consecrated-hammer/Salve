@@ -60,6 +60,7 @@ def main() -> int:
     unknown = selected - set(all_modules)
     if unknown:
         parser.error("unknown module(s): " + ", ".join(sorted(unknown)))
+    selected = {folder for folder in selected if all_modules[folder].get("instances")}
 
     required_tables = {
         name: args.db2_dir / f"{name}.csv"

@@ -54,6 +54,23 @@
         { "id": 2437, "name": "Zul'Aman" },
         { "id": 2512, "name": "The Coiled Isle" }
       ]
+    },
+    {
+      "folder": "Salve_Data_Forever_Outdoor",
+      "title": "WoW Forever outdoor debuffs",
+      "priority": 16001,
+      "forever_only": true,
+      "coverage": "Reviewed outdoor observations; coverage is partial",
+      "manifest_source": "https://thewowdb.com/developers/",
+      "maps": [
+        { "id": 1416, "name": "Alterac Mountains" },
+        { "id": 1424, "name": "Hillsbrad Foothills" },
+        { "id": 1429, "name": "Elwynn Forest" },
+        { "id": 1431, "name": "Duskwood" },
+        { "id": 1432, "name": "Loch Modan" },
+        { "id": 1433, "name": "Redridge Mountains" },
+        { "id": 1437, "name": "Wetlands" }
+      ]
     }
   ]
 }

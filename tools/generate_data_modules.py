@@ -39,7 +39,7 @@ def load_sources() -> tuple[dict, dict[str, list[dict]], dict[str, list[dict]], 
         raise ValueError("data interface does not match Salve.toc")
 
     modules: dict[str, dict] = {}
-    scope_owner: dict[tuple[str, int, int], str] = {}
+    scope_owner: dict[tuple[bool, str, int, int], str] = {}
 
     for module in config.get("modules", []):
         folder = module.get("folder", "")
@@ -48,6 +48,9 @@ def load_sources() -> tuple[dict, dict[str, list[dict]], dict[str, list[dict]], 
         if not str(module.get("manifest_source", "")).startswith("https://"):
             raise ValueError(f"authoritative manifest source is required for {folder}")
         module["priority"] = int(module["priority"])
+        forever_only = module.get("forever_only", False)
+        if not isinstance(forever_only, bool):
+            raise ValueError(f"forever_only must be a boolean for {folder}")
         all_ids: set[int] = set()
         for scope_type, field in (("instance", "instances"), ("map", "maps")):
             for scope in module.get(field, []):
@@ -55,7 +58,7 @@ def load_sources() -> tuple[dict, dict[str, list[dict]], dict[str, list[dict]], 
                 if scope["id"] <= 0 or scope["id"] in all_ids:
                     raise ValueError(f"invalid or duplicate scope in {folder}: {scope['id']}")
                 all_ids.add(scope["id"])
-                priority_key = (scope_type, scope["id"], module["priority"])
+                priority_key = (forever_only, scope_type, scope["id"], module["priority"])
                 if priority_key in scope_owner:
                     raise ValueError(
                         f"{scope_type} {scope['id']} has equal-priority owners: "
@@ -134,14 +137,14 @@ def load_sources() -> tuple[dict, dict[str, list[dict]], dict[str, list[dict]], 
 def render_data(modules: dict[str, dict], records: dict[str, list[dict]],
                 movement: dict[str, list[dict]]) -> str:
     """Render one table, retaining only the highest-priority source per scope."""
-    selected: dict[str, tuple[dict, dict, list[dict]]] = {}
+    selected: dict[tuple[bool, str], tuple[dict, dict, list[dict]]] = {}
     for folder, module in modules.items():
         by_scope: dict[int, list[dict]] = defaultdict(list)
         for record in records[folder]:
             by_scope[record["instance_id"]].append(record)
         for scope_type, field in (("instance", "instances"), ("map", "maps")):
             for scope in module.get(field, []):
-                key = f"{scope_type}:{scope['id']}"
+                key = module.get("forever_only", False), f"{scope_type}:{scope['id']}"
                 current = selected.get(key)
                 if not current or module["priority"] > current[0]["priority"]:
                     selected[key] = (module, scope, by_scope[scope["id"]])
@@ -168,19 +171,25 @@ def render_data(modules: dict[str, dict], records: dict[str, list[dict]],
     lines.extend([
         "if not Salve.Sound or not Salve.Sound.RegisterData then return end",
         "",
-        "Salve.Sound:RegisterData(\"Salve\", {",
+        "local scopes = {",
     ])
-    for scope_key in sorted(selected, key=lambda key: (
-        key.split(":", 1)[0], int(key.split(":", 1)[1])
+    rendering_forever = False
+    for forever_only, scope_key in sorted(selected, key=lambda key: (
+        key[0], key[1].split(":", 1)[0], int(key[1].split(":", 1)[1])
     )):
-        module, scope, scope_records = selected[scope_key]
+        if forever_only and not rendering_forever:
+            lines.extend(["}", "", "if Salve.isCamelot then"])
+            rendering_forever = True
+        module, scope, scope_records = selected[forever_only, scope_key]
+        lhs = "scopes" if forever_only else ""
+        coverage = module.get("coverage", "Encounter Journal baseline; trash may be absent")
         lines.extend(
             [
-                f"    [{lua_string(scope_key)}] = {{",
+                f"    {lhs}[{lua_string(scope_key)}] = {{",
                 f"        name = {lua_string(scope['name'])},",
                 f"        season = {lua_string(module['title'])},",
                 f"        seasonSource = {lua_string(module['manifest_source'])},",
-                '        coverage = "Encounter Journal baseline; trash may be absent",',
+                f"        coverage = {lua_string(coverage)},",
                 "        debuffs = {",
             ]
         )
@@ -200,8 +209,8 @@ def render_data(modules: dict[str, dict], records: dict[str, list[dict]],
                     "            },",
                 ]
             )
-        lines.extend(["        },", "    },"])
-    lines.extend(["})", ""])
+        lines.extend(["        },", "    }" if forever_only else "    },"])
+    lines.extend(["end" if rendering_forever else "}", "", 'Salve.Sound:RegisterData("Salve", scopes)', ""])
     return "\n".join(lines)
 
 

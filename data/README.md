@@ -12,6 +12,10 @@ source is an Encounter Journal baseline and does not enumerate ordinary dungeon
 trash. An instance with zero rows is kept in the manifest so Salve can report
 that Salve has built-in data but no verified candidates are available.
 
+Modules marked `forever_only` supply dispel scopes only on the Camelot client.
+The Forever outdoor records pair the aura ID and cure school recorded in game
+with client spell data and a source that corroborates the observed zone.
+
 For Midnight Season 2 Mythic+, the catalogue also uses the dispel-school spell
 metadata in Mythic Dungeon Tools commit `4b8b0b7`. This covers trash and other
 enemy spells omitted by the Encounter Journal. Those IDs were checked against
