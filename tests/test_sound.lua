@@ -309,6 +309,11 @@ currentMapID = nil
 ns.learned.auras["world:0"] = { spells = { { spellID = 900004, dispelType = "Disease" } } }
 ns.Sound:ActivateCurrentInstance()
 equal(ns.Sound.registered, 0, "unscoped observations do not alert throughout the outdoor world")
+currentInstanceName, currentInstanceID, currentInstanceType = "Curated outdoor area", 2993, "none"
+ns.Sound:ActivateCurrentInstance()
+equal(ns.Sound.activeScopeKey, "instance:2993", "curated engine-map scope remains available outdoors")
+equal(ns.Sound.registered, 5, "outdoor curated engine-map ID still alerts")
+
 currentInstanceName, currentInstanceID, currentInstanceType = "Kalimdor", 1, "none"
 currentMapID = 46
 ns.learned.auras["instance:1"] = { spells = { { spellID = 900005, dispelType = "Disease" } } }

@@ -7,6 +7,16 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.15.2] - 2026-12-03
+
+### Changed
+
+- **Heard that one before.** When dispel sounds are on, Salve also alerts for debuffs it has learned in the current zone or instance. You can turn off **Include learned debuffs** under Alerts.
+
+### Added
+
+- **Have curse, will travel.** 20 built-in debuffs can now trigger sounds anywhere on WoW Forever when you know a matching cure.
+
 ## [1.15.1] - 2026-11-29
 
 ### Fixed

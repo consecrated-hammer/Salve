@@ -56,9 +56,14 @@ Sound.Plain = plain
 local function currentInstance()
     if not GetInstanceInfo then return "World", 0 end
     local name, instanceType, _, _, _, _, _, instanceID = GetInstanceInfo()
-    -- Outdoors, the engine can return the continent's world-map ID.
-    if instanceType == "none" then return name or "World", 0 end
-    return name or "World", tonumber(instanceID) or 0
+    instanceID = tonumber(instanceID) or 0
+    -- Outdoors, use the UI map unless the catalogue explicitly covers this
+    -- engine map ID, as it can for outdoor Retail content.
+    local catalogue = Sound.sources.Salve
+    if instanceType == "none" and not (catalogue and catalogue["instance:" .. instanceID]) then
+        instanceID = 0
+    end
+    return name or "World", instanceID
 end
 
 local function currentScope(instanceName, instanceID)
