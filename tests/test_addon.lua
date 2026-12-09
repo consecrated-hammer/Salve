@@ -72,6 +72,22 @@ local function loadAddon(tocName, saved, version)
 end
 
 for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
+    local upgraded = loadAddon(toc, { schemaVersion = 12, hcProfiles = {
+        active = "Party", loaded = "Party", groups = { visibility = true },
+        list = { Party = { visibilityMode = "ALWAYS" },
+            ["Raid 20"] = { visibilityMode = "NEVER" },
+            ["Raid 40"] = { visibilityMode = "ALWAYS", hideIdleCells = true } },
+    } })
+    local profiles = upgraded.HammerCore.Profiles
+    upgraded.Set("hideIdleCells", true)
+    profiles:Switch("Raid 20", "manual")
+    equal(upgraded.db.hideIdleCells, false, toc .. ": an older Raid profile starts with idle cells visible")
+    equal(upgraded.db.visibilityMode, "NEVER", toc .. ": the existing visibility rules are retained")
+    profiles:Switch("Raid 40", "manual")
+    equal(upgraded.db.hideIdleCells, true, toc .. ": preserve explicit dev-build values")
+    profiles:Switch("Party", "manual")
+    equal(upgraded.db.hideIdleCells, true, toc .. ": switching back restores the Party preference")
+
     local ns = loadAddon(toc, { showStartupMessage = true, showMinimap = false, minimapAngle = 33,
         settingsPoint = { "TOPLEFT", "TOPLEFT", 20, -20 }, movementSweepSpellIDs = { [1044] = true } })
     local HC = ns.HammerCore

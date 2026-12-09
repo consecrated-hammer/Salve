@@ -544,6 +544,19 @@ function ns.InitConfig()
     -- character's own profile into the flat keys, so normalise once more.
     local profiles = ns.HammerCore and ns.HammerCore.Profiles
     if profiles and profiles.enabled then
+        -- Older profiles already have the Visibility group and won't get
+        -- new keys from Ready. Seed the missing key before any profile loads.
+        local data = profiles:Data()
+        if type(data.list) == "table" then
+            for name, values in pairs(data.list) do
+                if type(values) == "table" and values.hideIdleCells == nil then
+                    values.hideIdleCells = ns.defaults.hideIdleCells
+                    if name == data.loaded then
+                        values.hideIdleCells = SalveDB.hideIdleCells
+                    end
+                end
+            end
+        end
         profiles:Ready()
         normalizePreferences(SalveDB)
     end
