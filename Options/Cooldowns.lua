@@ -51,7 +51,7 @@ HC.Settings:NewPage({
         { name = "On cells", build = O.Tab("On cells", function(panel, add, db)
             local style = addSection(panel, add, "Cell sweep", function(frame, y)
                 local row
-                row, y = dropdown(frame, "Sweep style", "Whole cell sweeps across the cell. Icon shows a spell icon while it is on cooldown. Auto uses Icon when names are on.", y, "cooldownStyle", { "BOX", "ICON", "AUTO" }, { "Whole cell", "Icon", "Auto" })
+                row, y = dropdown(frame, "Sweep style", "Whole cell sweeps across the cell. Icon shows a spell icon while it is on cooldown. Auto uses Icon when names are visible and Whole cell when they're hidden.", y, "cooldownStyle", { "BOX", "ICON", "AUTO" }, { "Whole cell", "Icon", "Auto" })
                 return y, row
             end)
             addSection(panel, add, nil, function(frame, y)

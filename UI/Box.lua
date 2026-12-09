@@ -95,7 +95,7 @@ end
 function Box.CooldownStyle()
     local db = ns.db
     local style = db and db.cooldownStyle
-    if style == "AUTO" then return db.showNames and "ICON" or "BOX" end
+    if style == "AUTO" then return db.showNames and not db.hideIdleCells and "ICON" or "BOX" end
     return style == "ICON" and "ICON" or "BOX"
 end
 

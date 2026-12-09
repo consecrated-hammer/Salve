@@ -215,7 +215,7 @@ HC.Settings:NewPage({
             _, iy = O.Header(inactive, "Idle backgrounds", iy)
             local idleToggle
             idleToggle, iy = O.Check(inactive, "Show idle backgrounds",
-                "Off hides idle backgrounds. Hide idle cells in Visibility also hides borders and names. Click areas stay in place during combat.", iy,
+                "Off hides just the idle backgrounds. Hide idle cells in Visibility also hides borders, names and role or raid icons. Hidden cells still take clicks in and out of combat.", iy,
                 function() return db.showWhenClean end,
                 function(value) ns.Set("showWhenClean", value) end)
             iy = O.Flush(inactive, iy)
@@ -223,11 +223,11 @@ HC.Settings:NewPage({
             local idleDetails = section(panel, 2, idleToggle)
             iy = -4
             _, iy = O.Check(idleDetails, "Class-coloured backgrounds",
-                "Colour idle backgrounds by class. Names always use class colours; debuff colours are chosen by the game.", iy,
+                "Colour idle backgrounds by class. Hide idle cells in Visibility takes priority.", iy,
                 function() return db.useClassColours end,
                 function(value) ns.Set("useClassColours", value) end)
             _, iy = O.Slider(idleDetails, "Idle opacity",
-                "How visible inactive cells are when shown.", iy,
+                "How visible idle backgrounds are when shown. Hide idle cells in Visibility takes priority.", iy,
                 0, 1, 0.05,
                 function() return db.cleanAlpha end,
                 function(value) ns.Set("cleanAlpha", value) end,
@@ -278,7 +278,7 @@ HC.Settings:NewPage({
             riy = O.ProfileScope(roleIcon, riy, true)
             local roleToggle
             roleToggle, riy = O.Dropdown(roleIcon, "Role and marker icon",
-                "Role, raid marker, or the marker when set and the role otherwise.", riy,
+                "Role, raid marker, or the marker when set and the role otherwise. Hide idle cells in Visibility takes priority.", riy,
                 { "OFF", "ROLE", "MARKER", "BOTH" },
                 { "Off", "Role", "Raid marker", "Marker, else role" },
                 function() return db.roleIcon end,

@@ -333,6 +333,9 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     InCombatLockdown = function() return true end
     clickText("Hide idle cells")
     equal(ns.db.hideIdleCells, true, toc .. ": Hide idle cells is available under Visibility")
+    local previewNote = ns.Preview.settingsPreview.note
+    assert(previewNote.text:find("Hide idle cells is on", 1, true),
+        toc .. ": the preview explains why cell decorations are hidden")
     equal(box:GetAttribute("unit"), originalUnit, toc .. ": the secure click target is unchanged")
     equal(box.border.alpha, 0, toc .. ": hide idle takes priority over borders")
     equal(box.plate.alpha, 0, toc .. ": hide idle takes priority over backgrounds")
@@ -346,6 +349,8 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     equal(box.movementBadge:IsShown(), true, toc .. ": active movement cues still draw")
     ns.Box.SetMovementPrompt(box, false)
     clickText("Hide idle cells")
+    assert(not previewNote.text:find("Hide idle cells is on", 1, true),
+        toc .. ": the preview removes the note when idle cells are restored")
     equal(box.border.alpha, 1, toc .. ": turning hide idle off restores borders")
     equal(box.plate.alpha, ns.db.cleanAlpha, toc .. ": turning hide idle off restores backgrounds")
     local kind = ns.Box.RoleBadgeContent("TANK", 8)

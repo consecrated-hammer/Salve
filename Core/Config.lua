@@ -67,7 +67,7 @@ ns.defaults = {
     cooldownFontSize = 14,
     -- BOX sweeps the whole cell (the original look). ICON draws the spell's
     -- icon on the cell, only while it recovers. AUTO picks ICON when names
-    -- are on, where a whole-cell sweep hides the text.
+    -- are visible, where a whole-cell sweep hides the text.
     cooldownStyle = "AUTO",     -- BOX | ICON | AUTO
     cooldownIconSize = 16,
     cooldownIconPosition = "RIGHT",

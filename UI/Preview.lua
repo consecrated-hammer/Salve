@@ -371,11 +371,10 @@ function Preview:CreateSettingsPreview()
 
     local note = UI.FontString(win, "GameFontHighlightSmall", "muted")
     note:SetPoint("TOPLEFT", WINDOW_PAD, -(WINDOW_HEADER + WINDOW_CONTROLS))
-    note:SetPoint("RIGHT", -WINDOW_PAD, 0)
+    note:SetPoint("TOPRIGHT", -WINDOW_PAD, -(WINDOW_HEADER + WINDOW_CONTROLS))
     note:SetJustifyH("LEFT")
 
     local viewport = CreateFrame("Frame", nil, win)
-    viewport:SetPoint("TOPLEFT", WINDOW_PAD, -(WINDOW_HEADER + WINDOW_CONTROLS + 22))
     T.Fill(viewport:CreateTexture(nil, "BACKGROUND"), "rail"):SetAllPoints()
     if viewport.SetClipsChildren then viewport:SetClipsChildren(true) end
 
@@ -592,11 +591,6 @@ function Preview:RefreshSettingsPreview()
         ((innerWidth - contentWidth) / 2) / scale - left,
         -(((innerHeight - contentHeight) / 2) / scale - top))
     preview.frame:Show()
-    preview.window:SetSize(innerWidth + WINDOW_PAD * 2,
-        WINDOW_HEADER + WINDOW_CONTROLS + 22 + innerHeight + WINDOW_PAD)
-
-    self.windowDock:Refresh()
-
     -- Attached Left or Right, each cell lines up with its member's frame in
     -- game, which a window can't show; Top and Bottom keep this grid.
     local attachTo = ns.db.attachTo
@@ -612,7 +606,16 @@ function Preview:RefreshSettingsPreview()
     end
     local missing = self:MissingStates()
     if missing then text = text .. " " .. missing end
+    if ns.db.hideIdleCells then
+        text = text .. " Hide idle cells is on. Only active cues show on cells."
+    end
+    preview.window:SetWidth(innerWidth + WINDOW_PAD * 2)
     preview.note:SetText(text)
+    local noteHeight = math.max(22, math.ceil(preview.note:GetStringHeight()) + 8)
+    local viewportTop = WINDOW_HEADER + WINDOW_CONTROLS + noteHeight
+    preview.viewport:SetPoint("TOPLEFT", WINDOW_PAD, -viewportTop)
+    preview.window:SetHeight(viewportTop + innerHeight + WINDOW_PAD)
+    self.windowDock:Refresh()
 end
 
 function Preview:Create()

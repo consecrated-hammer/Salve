@@ -263,8 +263,12 @@ ns.db.showNames = false
 equal(Box.CooldownStyle(), "BOX", "auto without names is whole box")
 ns.db.showNames = true
 equal(Box.CooldownStyle(), "ICON", "auto with names is icon")
+ns.db.hideIdleCells = true
+equal(Box.CooldownStyle(), "BOX", "auto uses the whole cell when Hide idle cells suppresses names")
 
 ns.db.cooldownStyle = "ICON"
+equal(Box.CooldownStyle(), "ICON", "explicit icon style still applies when idle cells are hidden")
+ns.db.hideIdleCells = false
 info[CLEANSE] = { isActive = true, isOnGCD = false }
 info[FREEDOM] = { isActive = false }
 Box.UpdateCooldownIcons(box, nil)

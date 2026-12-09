@@ -7,6 +7,12 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-10
+
+### Added
+
+- **A quieter grid.** Turn on **Visibility > Hide idle cells** to keep active cues visible while hiding backgrounds, borders, names and role or raid icons.
+
 ## [1.15.2] - 2026-12-03
 
 ### Changed

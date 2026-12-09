@@ -49,7 +49,7 @@ HC.spec.visibility = function(panel, y)
         "Choose Always or Never, or tick several rules; any matching rule will show Salve.",
         y, { items = items, summary = function() return ns.Visibility:Summary() end }, 264)
     _, y = O.Check(panel, "Hide idle cells",
-        "Hide cell backgrounds, borders, names and role or raid icons. Debuff and other active cues still show. Invisible cells remain clickable in combat. Turn this off to restore your usual appearance.", y,
+        "Show only active cues. Backgrounds, borders, names and role or raid icons stay hidden on every cell, even when a debuff shows. Hidden cells still take clicks in and out of combat and show tooltips if enabled. Show panel still controls when Salve appears.", y,
         function() return db.hideIdleCells end,
         function(value) ns.Set("hideIdleCells", value) end)
     y = O.ProfileScope(panel, y, true)

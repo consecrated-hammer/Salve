@@ -6,6 +6,9 @@ local addonName, ns = ...
 -- the lines short and player-facing; details stay in CHANGELOG.md. A `page`
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
+    { version = "1.16.0", date = "2026-12-10", items = {
+        { title = "A quieter grid", text = "Turn on Hide idle cells under Visibility to see active cues without the usual cell decoration.", page = "Visibility" },
+    } },
     { version = "1.15.2", date = "2026-12-03", items = {
         { title = "Heard that one before", text = "When dispel sounds are on, Salve also alerts for debuffs it has learned in the current zone or instance. You can turn off Include learned debuffs under Alerts.",
             kind = "improved", page = "Alerts" },
