@@ -48,6 +48,10 @@ HC.spec.visibility = function(panel, y)
     _, y = O.MultiSelect(panel, "Show panel",
         "Choose Always or Never, or tick several rules; any matching rule will show Salve.",
         y, { items = items, summary = function() return ns.Visibility:Summary() end }, 264)
+    _, y = O.Check(panel, "Hide idle cells",
+        "Hide cell backgrounds, borders, names and role or raid icons. Debuff and other active cues still show. Invisible cells remain clickable in combat. Turn this off to restore your usual appearance.", y,
+        function() return db.hideIdleCells end,
+        function(value) ns.Set("hideIdleCells", value) end)
     y = O.ProfileScope(panel, y, true)
     _, y = O.Check(panel, "Hide on flights", "Hide the panel and movement text on a flight path.", y,
         function() return db.hideOnFlights end,
@@ -56,6 +60,7 @@ HC.spec.visibility = function(panel, y)
     _, y = O.PageReset(panel, y + 12, function()
         db.visibilityMode = ns.defaults.visibilityMode
         db.visibility = {}
+        ns.Set("hideIdleCells", ns.defaults.hideIdleCells)
         ns.Set("hideOnFlights", ns.defaults.hideOnFlights)
         ns.RequestRebuildSoon(0.05)
     end, "Reset panel visibility")

@@ -348,6 +348,13 @@ end
 Box.ShowTooltip = ShowBoxTooltip
 Box.HideTooltip = HideBoxTooltip
 
+local function StyleIdleCell(box)
+    -- Only Salve's decoration layers are faded. Blizzard owns the aura fill above them.
+    local db = ns.db
+    box.border:SetAlpha((db.hideIdleCells or db.showBorders == false) and 0 or 1)
+    box.plate:SetAlpha(not db.hideIdleCells and db.showWhenClean and db.cleanAlpha or 0)
+end
+
 local function CreateVisuals(box, registerCooldown)
     -- Dim plate behind everything: what you see when the unit is clean. Use
     -- Blizzard's status-bar artwork instead of a flat colour so bare 20x20
@@ -377,7 +384,7 @@ local function CreateVisuals(box, registerCooldown)
     })
     box.border:SetBackdropBorderColor(0.55, 0.55, 0.55, 0.72)
     box.border:EnableMouse(false)
-    box.border:SetAlpha(ns.db.showBorders == false and 0 or 1)
+    StyleIdleCell(box)
 
     -- Keep the spell cooldown on Salve's own frame tree, outside Blizzard's
     -- sealed aura-button subtree. Every box shows the same primary-dispel
@@ -494,13 +501,13 @@ end
 function Box.RestylePreview(box, name, classKey, role, marker)
     Box.ShowRoleBadge(box, role, marker)
     local db = ns.db
-    box.border:SetAlpha(db.showBorders == false and 0 or 1)
+    StyleIdleCell(box)
 
     box.name:SetJustifyH(db.nameJustifyH or "LEFT")
     box.name:SetJustifyV(db.nameJustifyV or "MIDDLE")
     StyleNameText(box)
 
-    if db.showNames then
+    if db.showNames and not db.hideIdleCells then
         box.name:SetText(name or "")
         local c = classKey and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classKey]
         if c then
@@ -519,7 +526,6 @@ function Box.RestylePreview(box, name, classKey, role, marker)
     else
         box.plate:SetVertexColor(0.18, 0.18, 0.18, 1)
     end
-    box.plate:SetAlpha(db.showWhenClean and db.cleanAlpha or 0)
     StyleCooldownText(box)
 end
 
@@ -683,6 +689,7 @@ end
 -- "MARKER", "ROLE" or nil, and the marker index or role to draw.
 function Box.RoleBadgeContent(role, marker)
     local db = ns.db or {}
+    if db.hideIdleCells then return nil end
     local mode = db.roleIcon or "OFF"
     if (mode == "MARKER" or mode == "BOTH") and (secret(marker) or marker) then
         return "MARKER", marker
@@ -808,13 +815,13 @@ end
 -- accepts secrets, so this is fine -- as long as we never compare the result.
 function Box.Restyle(box)
     local db = ns.db
-    box.border:SetAlpha(db.showBorders == false and 0 or 1)
+    StyleIdleCell(box)
 
     box.name:SetJustifyH(db.nameJustifyH or "LEFT")
     box.name:SetJustifyV(db.nameJustifyV or "MIDDLE")
     StyleNameText(box)
 
-    if db.showNames and box.unit then
+    if db.showNames and not db.hideIdleCells and box.unit then
         box.name:SetText(UnitName(box.unit))
         local class = Box.ClassToken(box.unit)
         local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
@@ -838,10 +845,6 @@ function Box.Restyle(box)
         box.plate:SetVertexColor(0.18, 0.18, 0.18, 1)
     end
 
-    -- The plate is ours, so its alpha is ours. The engine's fill sits above it
-    -- and appears only when there is something to dispel, so this reads as
-    -- "dim when clean" without anything of ours knowing whether it is.
-    box.plate:SetAlpha(db.showWhenClean and db.cleanAlpha or 0)
     StyleCooldownText(box)
     Box.UpdateRoleBadge(box)
 end

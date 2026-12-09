@@ -323,6 +323,36 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     ns.Box.RestylePreview(previewBox, "Tester", "PALADIN")
     equal(previewBox.border.alpha, 1, toc .. ": preview outline can be restored")
 
+    -- Visibility overrides the cosmetics and leaves their saved choices alone.
+    local previousNames = ns.db.showNames
+    ns.Set("showNames", true)
+    HC.Settings:Show("Visibility")
+    equal(ns.db.hideIdleCells, false, toc .. ": Hide idle cells starts off")
+    local originalUnit = box:GetAttribute("unit")
+    local inCombat = InCombatLockdown
+    InCombatLockdown = function() return true end
+    clickText("Hide idle cells")
+    equal(ns.db.hideIdleCells, true, toc .. ": Hide idle cells is available under Visibility")
+    equal(box:GetAttribute("unit"), originalUnit, toc .. ": the secure click target is unchanged")
+    equal(box.border.alpha, 0, toc .. ": hide idle takes priority over borders")
+    equal(box.plate.alpha, 0, toc .. ": hide idle takes priority over backgrounds")
+    equal(box.name:GetText(), "", toc .. ": hide idle takes priority over names")
+    equal(ns.Box.RoleBadgeContent("TANK", 8), nil, toc .. ": persistent role and raid icons are hidden")
+    equal(ns.db.showBorders and ns.db.showWhenClean and ns.db.showNames, true, toc .. ": the appearance settings are kept")
+    ns.Box.RestylePreview(previewBox, "Tester", "PALADIN", "TANK", 8)
+    equal(previewBox.border.alpha, 0, toc .. ": the preview follows hide idle")
+    equal(previewBox.name:GetText(), "", toc .. ": preview names are hidden")
+    ns.Box.SetMovementPrompt(box, true, 1044)
+    equal(box.movementBadge:IsShown(), true, toc .. ": active movement cues still draw")
+    ns.Box.SetMovementPrompt(box, false)
+    clickText("Hide idle cells")
+    equal(box.border.alpha, 1, toc .. ": turning hide idle off restores borders")
+    equal(box.plate.alpha, ns.db.cleanAlpha, toc .. ": turning hide idle off restores backgrounds")
+    local kind = ns.Box.RoleBadgeContent("TANK", 8)
+    equal(kind, "MARKER", toc .. ": turning hide idle off restores raid markers")
+    InCombatLockdown = inCombat
+    ns.Set("showNames", previousNames)
+
     -- Fill and Start corner write the old saved keys; both axes always apply.
     HC.Settings:Show("Salve")
     choose("Fill", "Columns")

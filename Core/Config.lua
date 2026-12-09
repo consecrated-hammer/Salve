@@ -80,6 +80,7 @@ ns.defaults = {
     showStacks    = true,   -- engine-driven; Blizzard hides it at one stack
     useClassColours = false,
     showWhenClean = true,
+    hideIdleCells = false,
     cleanAlpha    = 0.25,
     -- Cells for group members out of dispel range fade to this. 1 turns it off.
     outOfRangeAlpha = 0.4,
@@ -255,7 +256,7 @@ local function normalizePreferences(db)
     end
     for _, key in ipairs({ "showNames", "showBorders", "showTooltip", "tooltipUnitInfo", "tooltipActions",
         "tooltipSpellDescriptions", "tooltipDebuff", "showDispelTypeIcon", "showStacks", "useClassColours",
-        "showWhenClean", "showHandle", "bindingsCustom", "clickAuditEnabled", "unitSecrecyLog", "extraCellSkipGroup",
+        "showWhenClean", "hideIdleCells", "showHandle", "bindingsCustom", "clickAuditEnabled", "unitSecrecyLog", "extraCellSkipGroup",
         "showOwnPet", "showPartyPets",
         "soundEnabled", "dispelSoundEnabled", "learnedDispelSounds", "movementSoundEnabled", "movementTextNotification",
         "movementAlertsEnabled", "inferredSlowAlertsEnabled",

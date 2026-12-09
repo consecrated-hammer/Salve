@@ -173,7 +173,7 @@ HC.Settings:NewPage({
             local cy = -8
             _, cy = O.Header(contents, "Cell contents", cy)
             _, cy = O.Check(contents, "Show cell borders",
-                "Show an outline around every cell, independently of idle backgrounds and names.", cy,
+                "Show an outline around every cell. Hide idle cells in Visibility takes priority.", cy,
                 function() return db.showBorders end,
                 function(value) ns.Set("showBorders", value) end)
             _, cy = O.Check(contents, "Show stack counts",
@@ -215,7 +215,7 @@ HC.Settings:NewPage({
             _, iy = O.Header(inactive, "Idle backgrounds", iy)
             local idleToggle
             idleToggle, iy = O.Check(inactive, "Show idle backgrounds",
-                "Off hides idle backgrounds. Borders and unit names have separate settings; click areas stay in place during combat.", iy,
+                "Off hides idle backgrounds. Hide idle cells in Visibility also hides borders and names. Click areas stay in place during combat.", iy,
                 function() return db.showWhenClean end,
                 function(value) ns.Set("showWhenClean", value) end)
             iy = O.Flush(inactive, iy)
@@ -255,7 +255,7 @@ HC.Settings:NewPage({
             ny = O.ProfileScope(names, ny)
             local namesToggle
             namesToggle, ny = O.Check(names, "Show unit names",
-                "Use cells at least 95 pixels wide for the twelve-character preview names.", ny,
+                "Use cells at least 95 pixels wide for the twelve-character preview names. Hide idle cells in Visibility takes priority.", ny,
                 function() return db.showNames end,
                 function(value) ns.Set("showNames", value) end)
             ny = O.Flush(names, ny)
