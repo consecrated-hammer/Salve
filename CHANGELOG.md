@@ -11,7 +11,7 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
-- **Idle cells, properly invisible.** **Hide idle cells** now removes the dark background from idle cells.
+- **Idle cells, properly invisible.** **Hide idle cells** clears the dark background, and idle backgrounds respect your opacity and on/off settings again.
 
 ## [1.16.0] - 2026-12-10
 

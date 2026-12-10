@@ -347,10 +347,16 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     local originalUnit = box:GetAttribute("unit")
     local inCombat = InCombatLockdown
     InCombatLockdown = function() return true end
+    local settingsPreviewBox = ns.Preview.settingsPreview.boxes[1]
+    -- Reproduce vertex colour writing the texture's alpha in the client.
+    local function setVertexColor(texture, _, _, _, alpha)
+        texture:SetAlpha(alpha)
+    end
+    box.plate.SetVertexColor = setVertexColor
+    settingsPreviewBox.plate.SetVertexColor = setVertexColor
     clickText("Hide idle cells")
     equal(ns.db.hideIdleCells, true, toc .. ": Hide idle cells is available under Visibility")
     local previewNote = ns.Preview.settingsPreview.note
-    local settingsPreviewBox = ns.Preview.settingsPreview.boxes[1]
     assert(previewNote.text:find("Hide idle cells is on", 1, true),
         toc .. ": the preview explains why cell decorations are hidden")
     equal(box:GetAttribute("unit"), originalUnit, toc .. ": the secure click target is unchanged")
@@ -374,6 +380,7 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     equal(box.plate.alpha, ns.db.cleanAlpha, toc .. ": turning hide idle off restores backgrounds")
     equal(box.plate:IsShown(), true, toc .. ": the live cell background texture is shown again")
     equal(settingsPreviewBox.plate:IsShown(), true, toc .. ": the preview background texture is shown again")
+    equal(settingsPreviewBox.plate.alpha, ns.db.cleanAlpha, toc .. ": preview opacity is applied after recolouring")
     local kind = ns.Box.RoleBadgeContent("TANK", 8)
     equal(kind, "MARKER", toc .. ": turning hide idle off restores raid markers")
     InCombatLockdown = inCombat

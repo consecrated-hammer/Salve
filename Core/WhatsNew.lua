@@ -7,7 +7,7 @@ local addonName, ns = ...
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
     { version = "1.16.1", date = "2026-12-10", items = {
-        { title = "Idle cells, properly invisible", text = "Hide idle cells now removes the dark cell background.", kind = "fix", page = "Visibility" },
+        { title = "Idle cells, properly invisible", text = "Hide idle cells clears the dark background. Idle backgrounds respect your opacity and on/off settings again.", kind = "fix", page = "Visibility" },
     } },
     { version = "1.16.0", date = "2026-12-10", items = {
         { title = "A quieter grid", text = "Turn on Hide idle cells under Visibility to see active cues without the usual cell decoration.", page = "Visibility" },
