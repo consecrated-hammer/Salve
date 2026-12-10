@@ -7,6 +7,12 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.16.1] - 2026-12-10
+
+### Fixed
+
+- **Idle cells, properly invisible.** **Hide idle cells** now removes the dark background from idle cells.
+
 ## [1.16.0] - 2026-12-10
 
 ### Added
