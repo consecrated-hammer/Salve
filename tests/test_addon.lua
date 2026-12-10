@@ -350,16 +350,19 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     clickText("Hide idle cells")
     equal(ns.db.hideIdleCells, true, toc .. ": Hide idle cells is available under Visibility")
     local previewNote = ns.Preview.settingsPreview.note
+    local settingsPreviewBox = ns.Preview.settingsPreview.boxes[1]
     assert(previewNote.text:find("Hide idle cells is on", 1, true),
         toc .. ": the preview explains why cell decorations are hidden")
     equal(box:GetAttribute("unit"), originalUnit, toc .. ": the secure click target is unchanged")
     equal(box.border.alpha, 0, toc .. ": hide idle takes priority over borders")
     equal(box.plate.alpha, 0, toc .. ": hide idle takes priority over backgrounds")
+    equal(box.plate:IsShown(), false, toc .. ": the live cell background texture is hidden")
     equal(box.name:GetText(), "", toc .. ": hide idle takes priority over names")
     equal(ns.Box.RoleBadgeContent("TANK", 8), nil, toc .. ": persistent role and raid icons are hidden")
     equal(ns.db.showBorders and ns.db.showWhenClean and ns.db.showNames, true, toc .. ": the appearance settings are kept")
     ns.Box.RestylePreview(previewBox, "Tester", "PALADIN", "TANK", 8)
     equal(previewBox.border.alpha, 0, toc .. ": the preview follows hide idle")
+    equal(settingsPreviewBox.plate:IsShown(), false, toc .. ": the preview background texture is hidden")
     equal(previewBox.name:GetText(), "", toc .. ": preview names are hidden")
     ns.Box.SetMovementPrompt(box, true, 1044)
     equal(box.movementBadge:IsShown(), true, toc .. ": active movement cues still draw")
@@ -369,6 +372,8 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
         toc .. ": the preview removes the note when idle cells are restored")
     equal(box.border.alpha, 1, toc .. ": turning hide idle off restores borders")
     equal(box.plate.alpha, ns.db.cleanAlpha, toc .. ": turning hide idle off restores backgrounds")
+    equal(box.plate:IsShown(), true, toc .. ": the live cell background texture is shown again")
+    equal(settingsPreviewBox.plate:IsShown(), true, toc .. ": the preview background texture is shown again")
     local kind = ns.Box.RoleBadgeContent("TANK", 8)
     equal(kind, "MARKER", toc .. ": turning hide idle off restores raid markers")
     InCombatLockdown = inCombat

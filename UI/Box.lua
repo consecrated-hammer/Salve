@@ -352,7 +352,9 @@ local function StyleIdleCell(box)
     -- Only Salve's decoration layers are faded. Blizzard owns the aura fill above them.
     local db = ns.db
     box.border:SetAlpha((db.hideIdleCells or db.showBorders == false) and 0 or 1)
-    box.plate:SetAlpha(not db.hideIdleCells and db.showWhenClean and db.cleanAlpha or 0)
+    local plateAlpha = not db.hideIdleCells and db.showWhenClean and db.cleanAlpha or 0
+    box.plate:SetAlpha(plateAlpha)
+    box.plate:SetShown(plateAlpha > 0)
 end
 
 local function CreateVisuals(box, registerCooldown)
@@ -501,7 +503,6 @@ end
 function Box.RestylePreview(box, name, classKey, role, marker)
     Box.ShowRoleBadge(box, role, marker)
     local db = ns.db
-    StyleIdleCell(box)
 
     box.name:SetJustifyH(db.nameJustifyH or "LEFT")
     box.name:SetJustifyV(db.nameJustifyV or "MIDDLE")
@@ -526,6 +527,7 @@ function Box.RestylePreview(box, name, classKey, role, marker)
     else
         box.plate:SetVertexColor(0.18, 0.18, 0.18, 1)
     end
+    StyleIdleCell(box)
     StyleCooldownText(box)
 end
 
@@ -815,7 +817,6 @@ end
 -- accepts secrets, so this is fine -- as long as we never compare the result.
 function Box.Restyle(box)
     local db = ns.db
-    StyleIdleCell(box)
 
     box.name:SetJustifyH(db.nameJustifyH or "LEFT")
     box.name:SetJustifyV(db.nameJustifyV or "MIDDLE")
@@ -844,6 +845,7 @@ function Box.Restyle(box)
     else
         box.plate:SetVertexColor(0.18, 0.18, 0.18, 1)
     end
+    StyleIdleCell(box)
 
     StyleCooldownText(box)
     Box.UpdateRoleBadge(box)
