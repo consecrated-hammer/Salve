@@ -449,7 +449,10 @@ end
 function Box.Create(index, parent)
     local box = CreateFrame("Button", "SalveBox" .. index, parent,
         "SecureActionButtonTemplate")
-    box:RegisterForClicks("AnyDown")
+    -- Pair registration and the secure action phase so a mouse click casts
+    -- once regardless of the client's ActionButtonUseKeyDown setting.
+    box:RegisterForClicks("AnyUp")
+    box:SetAttribute("useOnKeyDown", false)
 
     box:HookScript("OnEnter", ShowBoxTooltip)
     box:HookScript("OnLeave", HideBoxTooltip)

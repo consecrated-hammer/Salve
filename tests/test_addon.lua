@@ -38,6 +38,14 @@ end
 local function loadAddon(tocName, saved, version)
     local camelot = tocName:find("Camelot") and "Camelot" or nil
     wow.Install({ Salve = { Version = version or "1.5.26-dev1", ["X-Salve-Target"] = camelot } })
+    local createFrame = CreateFrame
+    CreateFrame = function(kind, name, ...)
+        local frame = createFrame(kind, name, ...)
+        if name and name:match("^SalveBox%d+$") then
+            frame.RegisterForClicks = function(self, ...) self.clickPhases = { ... } end
+        end
+        return frame
+    end
     C_Timer = { After = function() end,
         NewTimer = function() return { Cancel = function() end } end,
         NewTicker = function() return { Cancel = function() end } end }
@@ -241,6 +249,8 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     -- the secure click target or suppressing movement response cues.
     ns.Panel:Create()
     local box = ns.Panel.boxes[1]
+    equal(table.concat(box.clickPhases, ","), "AnyUp", toc .. ": grid cells receive every mouse button on release only")
+    equal(box:GetAttribute("useOnKeyDown"), false, toc .. ": secure casts use that same phase regardless of the CVar")
     box.unit = "player"
     local previewBox = ns.Box.CreatePreview(UIParent)
     clickText("Show cell borders")
