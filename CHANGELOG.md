@@ -7,6 +7,12 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.16.2] - 2026-12-13
+
+### Fixed
+
+- **Clicks that count.** Clicking a highlighted cell casts its bound dispel when you release the mouse button. This fixes clicks that Salve could see but WoW skipped on Retail and Forever.
+
 ## [1.16.1] - 2026-12-10
 
 ### Fixed
