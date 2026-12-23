@@ -7,6 +7,12 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.16.3] - 2026-12-23
+
+### Changed
+
+- **Out of date? Dispelled.** Salve is ready for Retail 12.1.7, so WoW stops calling it out of date. One debuff you did not have to click.
+
 ## [1.16.2] - 2026-12-13
 
 ### Fixed

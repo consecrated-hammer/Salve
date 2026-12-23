@@ -6,6 +6,9 @@ local addonName, ns = ...
 -- the lines short and player-facing; details stay in CHANGELOG.md. A `page`
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
+    { version = "1.16.3", date = "2026-12-23", items = {
+        { title = "Out of date? Dispelled", text = "Salve is ready for Retail 12.1.7, so WoW stops calling it out of date. One debuff you did not have to click.", client = "retail", kind = "improved" },
+    } },
     { version = "1.16.2", date = "2026-12-13", items = {
         { title = "Clicks that count", text = "Fixed an issue where clicking a highlighted cell could do nothing. Your bound dispel now casts on mouse release.", kind = "fix" },
     } },
