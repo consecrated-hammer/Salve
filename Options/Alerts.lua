@@ -35,7 +35,7 @@ HC.Settings:NewPage({
             function() return db.learnedDispelSounds ~= false end,
             function(value) ns.Set("learnedDispelSounds", value) end)
         _, y = O.Check(frame, "Show self-dispel combat text",
-            "Shows a message when a boss debuff you should dispel off yourself lands on you.", y,
+            "Shows a message when a boss debuff you should dispel off yourself lands on you. WoW can hide the debuff from addons in combat; dispel sounds still play.", y,
             function() return db.selfDispelNotification end,
             function(value) ns.Set("selfDispelNotification", value) end)
         return y, row

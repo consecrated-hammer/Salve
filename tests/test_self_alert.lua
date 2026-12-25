@@ -4,64 +4,82 @@ local function equal(actual, expected, label)
     end
 end
 
-local emitted = {}
-local registered = {}
-local handler
-issecretvalue = function() return false end
+local DEVOUR = 1272896
+local emitted, registered, handler = {}, {}, nil
+local SECRET = {}
+issecretvalue = function(value) return value == SECRET end
 CreateFrame = function()
     return {
         SetScript = function(_, _, callback) handler = callback end,
-        RegisterEvent = function(_, event) registered[event] = true end,
+        RegisterEvent = function(_, event) error("unfiltered registration of " .. event) end,
+        RegisterUnitEvent = function(_, event, unit) registered[event] = unit end,
         UnregisterEvent = function(_, event) registered[event] = nil end,
     }
 end
-CombatText_StandardScroll = {}
-CombatText_AddMessage = function(message, scroll, r, g, b, style)
-    emitted[#emitted + 1] = { message = message, scroll = scroll, r = r, g = g, b = b, style = style }
-end
-UnitGUID = function(unit) return unit == "player" and "Player-1" or nil end
+UIErrorsFrame = { AddMessage = function(_, message) emitted[#emitted + 1] = message end }
 
-local event = {
-    0, "SPELL_AURA_APPLIED", false, "Creature-1", "Caster", 0, 0,
-    "Player-1", "Player", 0, 0, 1272896,
-}
-CombatLogGetCurrentEventInfo = function() return unpack(event) end
+local aura, hidden = nil, false
+C_UnitAuras = { GetPlayerAuraBySpellID = function(spellID)
+    equal(spellID, DEVOUR, "only the reviewed debuff is looked up")
+    -- The client returns nothing at all for an aura it hides.
+    if hidden then return end
+    return aura
+end }
+C_Secrets = { ShouldSpellAuraBeSecret = function() return hidden end }
 
+local alerts = { [DEVOUR] = { name = "Xal'atath's Bargain: Devour" } }
 local ns = {
     db = { selfDispelNotification = true },
     Sound = {
-        Plain = function(value) return value end,
-        ActiveSelfDispelAlerts = function()
-            return { [1272896] = { name = "Xal'atath's Bargain: Devour" } }
-        end,
+        Plain = function(value) if issecretvalue(value) then return nil end return value end,
+        ActiveSelfDispelAlerts = function() return alerts end,
     },
 }
-
 assert(loadfile("Features/SelfAlert.lua"))("Salve", ns)
+local function fire() handler(nil, "UNIT_AURA", "player") end
+
 ns.SelfAlert:Update()
-equal(registered.COMBAT_LOG_EVENT_UNFILTERED, true,
-    "listener is active only while a matching self-dispel alert is relevant")
-ns.SelfAlert:OnCombatLog()
-equal(#emitted, 1, "matching self aura emits one combat-text instruction")
-equal(emitted[1].message, "|cffff3838Xal'atath's Bargain: Devour - DISPEL YOURSELF|r",
-    "self-dispel instruction names the exact aura")
-equal(emitted[1].scroll, CombatText_StandardScroll, "instruction uses floating combat text")
+equal(registered.UNIT_AURA, "player", "listens to the player's own auras only")
+equal(registered.COMBAT_LOG_EVENT_UNFILTERED, nil, "never asks for the combat log, which addons can't have")
 
-event[8] = "Player-2"
-ns.SelfAlert:OnCombatLog()
-equal(#emitted, 1, "party member applications never emit another player's instruction")
+fire()
+equal(#emitted, 0, "no debuff, no message")
+aura = { auraInstanceID = 7 }
+fire()
+equal(#emitted, 1, "the debuff landing shows one message")
+equal(emitted[1], "|cffff3838Xal'atath's Bargain: Devour - DISPEL YOURSELF|r", "the message names the debuff")
+fire()
+equal(#emitted, 1, "other aura changes don't repeat it")
+hidden = true
+fire()
+hidden = false
+fire()
+equal(#emitted, 1, "the client hiding the same debuff for a while doesn't repeat it")
+aura = nil
+fire()
+aura = { auraInstanceID = 9 }
+fire()
+equal(#emitted, 2, "a fresh debuff shows a new message")
 
-event[8] = "Player-1"
-event[2] = "SPELL_AURA_REMOVED"
-ns.SelfAlert:OnCombatLog()
-equal(#emitted, 1, "aura removals do not create duplicate instructions")
+aura = nil
+fire()
+hidden, aura = true, { auraInstanceID = 11 }
+fire()
+equal(#emitted, 2, "a hidden debuff shows nothing and raises no error")
+hidden, aura = false, SECRET
+fire()
+equal(#emitted, 2, "a secret result is never read")
 
-event[2] = "SPELL_AURA_APPLIED"
+aura = { auraInstanceID = 12 }
 ns.db.selfDispelNotification = false
-ns.SelfAlert:OnCombatLog()
-equal(#emitted, 1, "notification option suppresses combat text")
+fire()
+equal(#emitted, 2, "the setting switches it off")
 ns.SelfAlert:Update()
-equal(registered.COMBAT_LOG_EVENT_UNFILTERED, nil,
-    "disabled notification unregisters the combat-log listener")
+equal(registered.UNIT_AURA, nil, "switched off, nothing is registered")
+
+ns.db.selfDispelNotification = true
+alerts = {}
+ns.SelfAlert:Update()
+equal(registered.UNIT_AURA, nil, "nothing is registered where no such debuff exists")
 
 print("self-dispel alert tests passed")

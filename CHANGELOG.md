@@ -7,6 +7,10 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **No more blocked actions.** The self-dispel message no longer asks WoW for the combat log, which addons aren't allowed to have. It watches your own debuffs instead. WoW can still hide those in combat, and your dispel sound covers you when it does.
+
 ## [1.16.3] - 2026-12-23
 
 ### Changed

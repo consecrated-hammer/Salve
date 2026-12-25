@@ -108,7 +108,7 @@ equal(soundRefreshes, 1, "sound setting refreshes native registrations")
 equal(changedKey, "soundEnabled", "sound setting identifies changed key")
 
 ns.Set("selfDispelNotification", false)
-equal(selfAlertRefreshes, 1, "self-dispel setting updates only its combat-log listener")
+equal(selfAlertRefreshes, 1, "self-dispel setting updates only its aura listener")
 
 SalveDB = {
     schemaVersion = 3,
