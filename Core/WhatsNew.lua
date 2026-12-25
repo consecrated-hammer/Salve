@@ -6,6 +6,9 @@ local addonName, ns = ...
 -- the lines short and player-facing; details stay in CHANGELOG.md. A `page`
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
+    { version = "1.16.4", date = "2026-12-25", items = {
+        { title = "No more blocked actions", text = "The self-dispel message watches your own debuffs instead of asking for the combat log, which WoW doesn't let addons have. If WoW hides a debuff in combat, your dispel sound still covers you.", kind = "fix", page = "Alerts" },
+    } },
     { version = "1.16.3", date = "2026-12-23", items = {
         { title = "Out of date? Dispelled", text = "Salve is ready for Retail 12.1.7, so WoW stops calling it out of date. One debuff you did not have to click.", client = "retail", kind = "improved" },
     } },
