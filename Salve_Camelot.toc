@@ -2,7 +2,7 @@
 ## Title: Salve (WoW Forever)
 ## Author: consecrated-hammer
 ## Version: 1.17.0
-## X-ReleaseDate: 2026-12-25
+## X-ReleaseDate: 2026-12-26
 ## Notes: WoW Forever (Camelot) build using Salve's Mainline backend.
 ## AllowLoadGameType: camelot
 ## SavedVariables: SalveDB, SalveLearnedDB, SalveClickLog

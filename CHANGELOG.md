@@ -7,6 +7,8 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-26
+
 ### Added
 
 - **Inside voice.** **Alerts > Dispel volume** turns the dispel sound down in 10% steps, without touching the rest of your game. It starts at 100%, so nothing changes until you move it. It has its own **Test** button.
