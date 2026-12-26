@@ -19,7 +19,7 @@ Salve gives you one box per group member. When someone picks up a debuff you can
 - **One click to cleanse.** Left click uses your primary dispel. If your spec has a second dispel covering other schools, it goes on right click automatically. Every detected action can be rebound.
 - **Every dispelling class:** Paladin, Priest, Druid, Shaman, Monk, Evoker, Mage and Warlock. Your spells are picked up automatically when you change spec or, for Warlocks, when your demon changes.
 - **Movement removal for you.** Bind a spell like Blessing of Freedom on the Key Bindings page and your own box shows that spell's icon as a small badge when Blizzard reports a root or snare on you, with optional on-screen or chat text. These movement alerts are in beta and live on the **Movement (beta)** page.
-- **Optional sound alerts** for known dispellable debuffs in the current dungeon or raid.
+- **Optional sound alerts** for known and learned dispellable debuffs, with their own volume control.
 
 ## Getting started
 
@@ -108,7 +108,7 @@ These aren't oversights. Midnight made debuff details private to addons, so Salv
 
 - **It can't prioritise or hide individual debuffs.** That needs debuff details that addons can't use for this any more.
 - **Dispel colours and icons can't be changed.** The game owns them, and they follow your colourblind settings. The cooldown sweep colour for each movement action can be set on **Cooldowns > On cells**.
-- **Sound alerts only cover Salve's built-in list.** They can miss a debuff the box still lights up for, and they can't play for private auras.
+- **Sound alerts only cover Salve's built-in list and the debuffs it has learned.** They can miss a debuff the box still lights up for, and they can't play for private auras.
 - **Movement alerts are for you only.** Roots and snares on other players aren't reported.
 
 ## Screenshots
