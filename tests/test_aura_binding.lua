@@ -59,6 +59,7 @@ local createdTextures = {}
 local auraContainerLoads = 0
 local auraContainerLoaded = false
 local latestContainerCalls = {}
+local cueText, cueOptions, rejectCue
 
 C_AddOns = {
     IsAddOnLoaded = function(addon) return addon == "Blizzard_AuraContainer" and auraContainerLoaded end,
@@ -100,6 +101,19 @@ local function auraButton(slotKey)
         SetSize = function() end,
         GetFrameLevel = function() return 1 end,
         CreateTexture = function() return texture() end,
+        CreateFontString = function()
+            cueText = {
+                ClearAllPoints = function() end, SetTextColor = function() end,
+                SetPoint = function(self, point) self.point = point end,
+                SetFont = function(self, _, size) self.size = size end,
+            }
+            return cueText
+        end,
+        SetDispelTypeText = function(_, text, options)
+            if rejectCue then error("text rejected") end
+            equal(text, cueText, "the engine drives Salve's own text")
+            cueOptions = options
+        end,
         ClearDispelTypeTextures = function() end,
         AddDispelTypeTexture = function(_, _, options)
             if slotKey == "salveMovement" then
@@ -258,6 +272,31 @@ equal(capturedOptions.style, 3,
     "disabled icon restores Salve's preserve-asset cell fill")
 equal(capturedOptions.showIcon, false,
     "disabled icon leaves no implicit Blizzard glyph on the colour fill")
+
+-- Click hints: every type is named, so Blizzard's own symbols never show.
+do
+    local letters = { Magic = "L", Curse = "", Disease = "L", Poison = "R" }
+    ns.Bindings.CueLetters = function() return letters end
+    equal(cueOptions, nil, "hints are off by default")
+    ns.db.showClickCue, ns.db.clickCueSize, ns.db.clickCuePosition = true, 12, "CENTER"
+    local cell = box()
+    equal(ns.Binding:Attach(cell, "player"), true, "hinted cell attaches")
+    equal(cueOptions.customDispelTextMap.Magic, "L", "left cure")
+    equal(cueOptions.customDispelTextMap.Poison, "R", "right cure")
+    equal(cueOptions.customDispelTextMap.Curse, "", "uncured type is blank, not missing")
+    equal(cueOptions.customDispelTextMap.None, "", "untyped is blank, not missing")
+    equal(cueOptions.showWhenHelpful, false, "never on buffs")
+    equal(cueText.size, 12, "hint size")
+    equal(cueText.point, "CENTER", "hint position")
+    local before = cell.boundSig
+    letters = { Magic = "R", Curse = "", Disease = "R", Poison = "L" }
+    ns.Binding:Attach(cell, "player")
+    equal(cell.boundSig ~= before, true, "changing the clicks redraws the hints")
+    equal(cueOptions.customDispelTextMap.Magic, "R", "with the new letter")
+    rejectCue = true
+    equal(ns.Binding:Attach(box(), "player"), true, "a refused hint never costs the cell")
+    rejectCue, ns.db.showClickCue = nil, false
+end
 
 ns.StructuralChangesUnsafe = function()
     return InCombatLockdown() or IsEncounterInProgress()

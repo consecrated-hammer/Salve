@@ -1,0 +1,1092 @@
+spell_id,spell_name,dispel_type,source_build
+91,Savage Assault,Magic,1.60.1.71619
+113,Chains of Ice,Magic,1.60.1.71619
+118,Polymorph,Magic,1.60.1.71619
+122,Frost Nova,Magic,1.60.1.71619
+228,Polymorph: Chicken,Magic,1.60.1.71619
+302,Savage Assault II,Magic,1.60.1.71619
+339,Entangling Roots,Magic,1.60.1.71619
+457,Feeblemind,Magic,1.60.1.71619
+474,Fumble,Magic,1.60.1.71619
+507,Fumble II,Magic,1.60.1.71619
+509,Feeblemind II,Magic,1.60.1.71619
+512,Chains of Ice,Magic,1.60.1.71619
+603,Bane of Doom,Curse,1.60.1.71619
+700,Sleep,Magic,1.60.1.71619
+702,Curse of Weakness,Curse,1.60.1.71619
+704,Curse of Recklessness,Curse,1.60.1.71619
+710,Banish,Magic,1.60.1.71619
+744,Poison,Poison,1.60.1.71619
+835,Tidal Charm,Magic,1.60.1.71619
+851,Polymorph: Sheep,Magic,1.60.1.71619
+853,Hammer of Justice,Magic,1.60.1.71619
+855,Feeblemind III,Magic,1.60.1.71619
+865,Frost Nova,Magic,1.60.1.71619
+867,Fumble III,Magic,1.60.1.71619
+980,Bane of Agony,Curse,1.60.1.71619
+1010,Curse of Idiocy,Curse,1.60.1.71619
+1014,Bane of Agony,Curse,1.60.1.71619
+1056,Slow Poison II,Poison,1.60.1.71619
+1062,Entangling Roots,Magic,1.60.1.71619
+1090,Sleep,Magic,1.60.1.71619
+1108,Curse of Weakness,Curse,1.60.1.71619
+1513,Scare Beast,Magic,1.60.1.71619
+1663,Savage Assault III,Magic,1.60.1.71619
+1664,Savage Assault IV,Magic,1.60.1.71619
+1665,Savage Assault V,Magic,1.60.1.71619
+1714,Curse of Tongues,Curse,1.60.1.71619
+1978,Serpent Sting,Poison,1.60.1.71619
+2094,Blind,Poison,1.60.1.71619
+2537,Crusader Strike,Magic,1.60.1.71619
+2637,Hibernate,Magic,1.60.1.71619
+2647,Freeze III PROC,Magic,1.60.1.71619
+2818,Deadly Poison,Poison,1.60.1.71619
+2819,Deadly Poison II,Poison,1.60.1.71619
+2943,Touch of Weakness,Curse,1.60.1.71619
+2944,Devouring Plague,Disease,1.60.1.71619
+3034,Viper Sting,Poison,1.60.1.71619
+3043,Scorpid Sting,Poison,1.60.1.71619
+3105,Curse of Stalvan,Curse,1.60.1.71619
+3109,Presence of Death,Magic,1.60.1.71619
+3132,Chilling Breath,Magic,1.60.1.71619
+3143,Glacial Roar,Magic,1.60.1.71619
+3150,Rabies,Disease,1.60.1.71619
+3237,Curse of Thule,Curse,1.60.1.71619
+3247,Agonizing Pain,Magic,1.60.1.71619
+3256,Plague Cloud,Disease,1.60.1.71619
+3261,Ignite,Magic,1.60.1.71619
+3263,Touch of Ravenclaw,Magic,1.60.1.71619
+3264,Blood Howl,Magic,1.60.1.71619
+3332,Slow Poison,Poison,1.60.1.71619
+3335,Dark Sludge,Disease,1.60.1.71619
+3355,Freezing Trap,Magic,1.60.1.71619
+3356,Flame Lash,Magic,1.60.1.71619
+3358,Leech Poison,Poison,1.60.1.71619
+3387,Rage of Thule,Curse,1.60.1.71619
+3388,Deadly Leech Poison,Poison,1.60.1.71619
+3396,Corrosive Poison,Poison,1.60.1.71619
+3409,Crippling Poison,Poison,1.60.1.71619
+3427,Infected Wound,Disease,1.60.1.71619
+3429,Plague Mind,Disease,1.60.1.71619
+3436,Wandering Plague,Disease,1.60.1.71619
+3439,Wandering Plague,Disease,1.60.1.71619
+3442,Enslave,Magic,1.60.1.71619
+3485,Wail of Nightlash,Magic,1.60.1.71619
+3542,Naraxis Web,Magic,1.60.1.71619
+3583,Deadly Poison,Poison,1.60.1.71619
+3584,Volatile Infection,Disease,1.60.1.71619
+3586,Volatile Infection,Disease,1.60.1.71619
+3602,Torch Burst,Magic,1.60.1.71619
+3609,Paralyzing Poison,Poison,1.60.1.71619
+3635,Crystal Gaze,Magic,1.60.1.71619
+3636,Crystalline Slumber,Magic,1.60.1.71619
+3815,Poison Cloud,Poison,1.60.1.71619
+4060,Discombobulate,Curse,1.60.1.71619
+4286,Poisonous Spit,Poison,1.60.1.71619
+4316,Rabid Maw,Disease,1.60.1.71619
+4320,Trelane's Freezing Touch,Magic,1.60.1.71619
+4940,Spider Poison,Poison,1.60.1.71619
+4974,Wither Touch,Curse,1.60.1.71619
+5105,Minor Scorpion Venom Effect,Poison,1.60.1.71619
+5106,Crystal Flash,Magic,1.60.1.71619
+5137,Call of the Grave,Curse,1.60.1.71619
+5195,Entangling Roots,Magic,1.60.1.71619
+5196,Entangling Roots,Magic,1.60.1.71619
+5208,Poisoned Harpoon,Poison,1.60.1.71619
+5271,Cursed Blade,Curse,1.60.1.71619
+5276,Freeze,Magic,1.60.1.71619
+5403,Crash of Waves,Magic,1.60.1.71619
+5413,Noxious Catalyst,Disease,1.60.1.71619
+5416,Venom Sting,Poison,1.60.1.71619
+5484,Howl of Terror,Magic,1.60.1.71619
+5514,Darken Vision,Magic,1.60.1.71619
+5567,Miring Mud,Magic,1.60.1.71619
+5588,Hammer of Justice,Magic,1.60.1.71619
+5589,Hammer of Justice,Magic,1.60.1.71619
+5760,Mind-numbing Poison,Poison,1.60.1.71619
+5782,Fear,Magic,1.60.1.71619
+5884,Banshee Curse,Curse,1.60.1.71619
+6131,Frost Nova,Magic,1.60.1.71619
+6205,Curse of Weakness,Curse,1.60.1.71619
+6213,Fear,Magic,1.60.1.71619
+6215,Fear,Magic,1.60.1.71619
+6217,Bane of Agony,Curse,1.60.1.71619
+6278,Creeping Mold,Disease,1.60.1.71619
+6358,Seduction,Magic,1.60.1.71619
+6411,Scorpid Poison,Poison,1.60.1.71619
+6531,Overseer's Poison,Poison,1.60.1.71619
+6558,Debuff,Poison,1.60.1.71619
+6605,Terrifying Screech,Magic,1.60.1.71619
+6672,Toxic Contagion,Disease,1.60.1.71619
+6726,Silence,Magic,1.60.1.71619
+6727,Poison Mushroom,Poison,1.60.1.71619
+6751,Weak Poison,Poison,1.60.1.71619
+6789,Death Coil,Magic,1.60.1.71619
+6814,Sludge Toxin,Poison,1.60.1.71619
+6816,Corrupted Strength,Disease,1.60.1.71619
+6817,Corrupted Agility,Disease,1.60.1.71619
+6818,Corrupted Intellect,Disease,1.60.1.71619
+6819,Corrupted Stamina,Disease,1.60.1.71619
+6866,Moss Covered Hands,Magic,1.60.1.71619
+6870,Moss Covered Feet,Magic,1.60.1.71619
+6873,Foul Chill,Magic,1.60.1.71619
+6894,Death Bed,Magic,1.60.1.71619
+6907,Diseased Slime,Disease,1.60.1.71619
+6909,Curse of Thorns,Curse,1.60.1.71619
+6917,Venom Spit,Poison,1.60.1.71619
+6922,Curse of the Shadowhorn,Curse,1.60.1.71619
+6942,Overwhelming Stench,Magic,1.60.1.71619
+6946,Curse of the Bleakheart,Curse,1.60.1.71619
+6950,Faerie Fire,Magic,1.60.1.71619
+6951,Decayed Strength,Disease,1.60.1.71619
+7057,Haunting Spirits,Curse,1.60.1.71619
+7068,Veil of Shadow,Curse,1.60.1.71619
+7074,Screams of the Past,Magic,1.60.1.71619
+7093,Intimidation,Magic,1.60.1.71619
+7098,Curse of Mending,Curse,1.60.1.71619
+7102,Contagion of Rot,Disease,1.60.1.71619
+7103,Contagion of Rot,Disease,1.60.1.71619
+7124,Arugal's Gift,Curse,1.60.1.71619
+7125,Toxic Saliva,Poison,1.60.1.71619
+7140,Expose Weakness,Magic,1.60.1.71619
+7272,Dust Cloud,Magic,1.60.1.71619
+7279,Black Sludge,Disease,1.60.1.71619
+7289,Shrink,Curse,1.60.1.71619
+7290,Soul Siphon,Magic,1.60.1.71619
+7295,Soul Drain,Magic,1.60.1.71619
+7357,Poisonous Stab,Poison,1.60.1.71619
+7365,Bottle of Poison,Poison,1.60.1.71619
+7367,Infected Bite,Disease,1.60.1.71619
+7399,Terrify,Magic,1.60.1.71619
+7621,Arugal's Curse,Curse,1.60.1.71619
+7645,Dominate Mind,Magic,1.60.1.71619
+7646,Curse of Weakness,Curse,1.60.1.71619
+7656,Hex of Ravenclaw,Magic,1.60.1.71619
+7658,Curse of Recklessness,Curse,1.60.1.71619
+7659,Curse of Recklessness,Curse,1.60.1.71619
+7713,Wailing Dead,Curse,1.60.1.71619
+7901,Decayed Agility,Disease,1.60.1.71619
+7947,Localized Toxin,Poison,1.60.1.71619
+7964,Smoke Bomb,Magic,1.60.1.71619
+7967,Naralex's Nightmare,Magic,1.60.1.71619
+7992,Slowing Poison,Poison,1.60.1.71619
+7997,Sap Might,Magic,1.60.1.71619
+8014,Tetanus,Disease,1.60.1.71619
+8016,Spirit Decay,Disease,1.60.1.71619
+8040,Druid's Slumber,Magic,1.60.1.71619
+8064,Sleepy,Magic,1.60.1.71619
+8066,Shrink,Curse,1.60.1.71619
+8137,Silithid Pox,Disease,1.60.1.71619
+8138,Mirkfallon Fungus,Disease,1.60.1.71619
+8139,Fevered Fatigue,Disease,1.60.1.71619
+8142,Grasping Vines,Magic,1.60.1.71619
+8224,Cowardice,Magic,1.60.1.71619
+8245,Corrosive Acid,Magic,1.60.1.71619
+8256,Lethal Toxin,Poison,1.60.1.71619
+8257,Venom Sting,Poison,1.60.1.71619
+8267,Cursed Blood,Curse,1.60.1.71619
+8275,Poisoned Shot,Poison,1.60.1.71619
+8277,Voodoo Hex,Curse,1.60.1.71619
+8281,Sonic Burst,Magic,1.60.1.71619
+8282,Curse of Blood,Curse,1.60.1.71619
+8312,Trap,Magic,1.60.1.71619
+8313,Poison,Poison,1.60.1.71619
+8363,Parasite,Poison,1.60.1.71619
+8382,Leech Poison,Poison,1.60.1.71619
+8399,Sleep,Magic,1.60.1.71619
+8600,Fevered Plague,Disease,1.60.1.71619
+8692,Mind-numbing Poison II,Poison,1.60.1.71619
+8806,Poisoned Shot,Poison,1.60.1.71619
+8823,Crusader Strike,Magic,1.60.1.71619
+8824,Crusader Strike,Magic,1.60.1.71619
+8988,Silence,Magic,1.60.1.71619
+8994,Banish,Magic,1.60.1.71619
+9034,Immolate,Magic,1.60.1.71619
+9035,Hex of Weakness,Curse,1.60.1.71619
+9159,Sleep,Magic,1.60.1.71619
+9275,Immolate,Magic,1.60.1.71619
+9373,Soul Siphon,Magic,1.60.1.71619
+9459,Corrosive Ooze,Magic,1.60.1.71619
+9482,Amplify Flames,Magic,1.60.1.71619
+9484,Shackle Undead,Magic,1.60.1.71619
+9485,Shackle Undead,Magic,1.60.1.71619
+9552,Searing Flames,Magic,1.60.1.71619
+9574,Flame Buffet,Magic,1.60.1.71619
+9612,Ink Spray,Magic,1.60.1.71619
+9614,Rift Beacon,Magic,1.60.1.71619
+9658,Flame Buffet,Magic,1.60.1.71619
+9775,Irradiated,Disease,1.60.1.71619
+9796,Blight,Disease,1.60.1.71619
+9852,Entangling Roots,Magic,1.60.1.71619
+9853,Entangling Roots,Magic,1.60.1.71619
+9915,Frost Nova,Magic,1.60.1.71619
+9991,Touch of Zanzil,Poison,1.60.1.71619
+10017,Frost Hold,Magic,1.60.1.71619
+10018,Rat Nova,Magic,1.60.1.71619
+10096,Shrink,Curse,1.60.1.71619
+10136,Magenta Cap Sickness,Disease,1.60.1.71619
+10230,Frost Nova,Magic,1.60.1.71619
+10251,Biletoad Infection,Disease,1.60.1.71619
+10253,Chemical Peel,Magic,1.60.1.71619
+10308,Hammer of Justice,Magic,1.60.1.71619
+10336,Crusader Strike,Magic,1.60.1.71619
+10337,Crusader Strike,Magic,1.60.1.71619
+10452,Flame Buffet,Magic,1.60.1.71619
+10651,Curse of the Eye,Curse,1.60.1.71619
+10653,Curse of the Eye,Curse,1.60.1.71619
+10730,Pacify,Magic,1.60.1.71619
+10855,Lag,Magic,1.60.1.71619
+10955,Shackle Undead,Magic,1.60.1.71619
+11020,Petrify,Magic,1.60.1.71619
+11201,Crippling Poison,Poison,1.60.1.71619
+11264,Ice Blast,Magic,1.60.1.71619
+11353,Deadly Poison III,Poison,1.60.1.71619
+11354,Deadly Poison IV,Poison,1.60.1.71619
+11374,Gift of Arthas,Disease,1.60.1.71619
+11397,Diseased Shot,Disease,1.60.1.71619
+11398,Mind-numbing Poison III,Poison,1.60.1.71619
+11442,Withered Touch,Disease,1.60.1.71619
+11443,Cripple,Magic,1.60.1.71619
+11444,Shackle Undead,Magic,1.60.1.71619
+11469,Deadly Toxin IV,Poison,1.60.1.71619
+11470,Deadly Toxin III,Poison,1.60.1.71619
+11471,Deadly Toxin II,Poison,1.60.1.71619
+11539,Deadly Toxin,Poison,1.60.1.71619
+11638,Radiation Poisoning,Poison,1.60.1.71619
+11639,Shadow Word: Pain,Magic,1.60.1.71619
+11641,Hex,Magic,1.60.1.71619
+11707,Curse of Weakness,Curse,1.60.1.71619
+11708,Curse of Weakness,Curse,1.60.1.71619
+11711,Bane of Agony,Curse,1.60.1.71619
+11712,Bane of Agony,Curse,1.60.1.71619
+11713,Bane of Agony,Curse,1.60.1.71619
+11717,Curse of Recklessness,Curse,1.60.1.71619
+11719,Curse of Tongues,Curse,1.60.1.71619
+11790,Poison Cloud,Poison,1.60.1.71619
+11831,Frost Nova,Magic,1.60.1.71619
+11836,Freeze Solid,Magic,1.60.1.71619
+11892,Shrink,Curse,1.60.1.71619
+11918,Poison,Poison,1.60.1.71619
+11922,Entangling Roots,Magic,1.60.1.71619
+11960,Curse of the Dreadmaul,Curse,1.60.1.71619
+11961,Curse of the Dreadmaul,Curse,1.60.1.71619
+11962,Immolate,Magic,1.60.1.71619
+11963,Enfeeble,Curse,1.60.1.71619
+11980,Curse of Weakness,Curse,1.60.1.71619
+11983,Steam Jet,Magic,1.60.1.71619
+12001,Plague Cloud,Disease,1.60.1.71619
+12020,Call of the Grave,Curse,1.60.1.71619
+12096,Fear,Magic,1.60.1.71619
+12098,Sleep,Magic,1.60.1.71619
+12245,Infected Spine,Disease,1.60.1.71619
+12246,Infected Spine,Disease,1.60.1.71619
+12248,Amplify Damage,Magic,1.60.1.71619
+12251,Virulent Poison,Poison,1.60.1.71619
+12255,Curse of Tuten'kash,Curse,1.60.1.71619
+12279,Curse of Blood,Curse,1.60.1.71619
+12480,Hex of Jammal'an,Curse,1.60.1.71619
+12493,Curse of Weakness,Curse,1.60.1.71619
+12494,Frostbite,Magic,1.60.1.71619
+12528,Silence,Magic,1.60.1.71619
+12530,Frailty,Magic,1.60.1.71619
+12541,Ghoul Rot,Disease,1.60.1.71619
+12542,Fear,Magic,1.60.1.71619
+12545,Spitelash,Magic,1.60.1.71619
+12579,Winter's Chill,Magic,1.60.1.71619
+12674,Frost Nova,Magic,1.60.1.71619
+12738,Amplify Damage,Magic,1.60.1.71619
+12741,Curse of Weakness,Curse,1.60.1.71619
+12742,Immolate,Magic,1.60.1.71619
+12747,Entangling Roots,Magic,1.60.1.71619
+12748,Frost Nova,Magic,1.60.1.71619
+12824,Polymorph,Magic,1.60.1.71619
+12825,Polymorph,Magic,1.60.1.71619
+12826,Polymorph,Magic,1.60.1.71619
+12888,Cause Insanity,Magic,1.60.1.71619
+12889,Curse of Tongues,Curse,1.60.1.71619
+12890,Deep Slumber,Magic,1.60.1.71619
+12946,Putrid Stench,Disease,1.60.1.71619
+13005,Hammer of Justice,Magic,1.60.1.71619
+13181,Gnomish Mind Control Cap,Magic,1.60.1.71619
+13218,Wound Poison,Poison,1.60.1.71619
+13222,Wound Poison,Poison,1.60.1.71619
+13223,Wound Poison,Poison,1.60.1.71619
+13224,Wound Poison,Poison,1.60.1.71619
+13235,Forcefield Collapse,Magic,1.60.1.71619
+13298,Poison,Poison,1.60.1.71619
+13323,Polymorph,Magic,1.60.1.71619
+13327,Reckless Charge,Magic,1.60.1.71619
+13338,Curse of Tongues,Curse,1.60.1.71619
+13518,Poison,Poison,1.60.1.71619
+13524,Curse of Stalvan,Curse,1.60.1.71619
+13526,Corrosive Poison,Poison,1.60.1.71619
+13528,Decayed Power,Disease,1.60.1.71619
+13549,Serpent Sting,Poison,1.60.1.71619
+13550,Serpent Sting,Poison,1.60.1.71619
+13551,Serpent Sting,Poison,1.60.1.71619
+13552,Serpent Sting,Poison,1.60.1.71619
+13553,Serpent Sting,Poison,1.60.1.71619
+13554,Serpent Sting,Poison,1.60.1.71619
+13555,Serpent Sting,Poison,1.60.1.71619
+13582,Deadly Poison,Poison,1.60.1.71619
+13583,Curse of the Deadwood,Curse,1.60.1.71619
+13619,Wracking Pains,Curse,1.60.1.71619
+13729,Flame Shock,Magic,1.60.1.71619
+13810,Frost Trap,Magic,1.60.1.71619
+13884,Withering Poison,Poison,1.60.1.71619
+13907,Smite Demon,Magic,1.60.1.71619
+14032,Shadow Word: Pain,Magic,1.60.1.71619
+14108,Venomhide Poison,Poison,1.60.1.71619
+14110,Bloodpetal Poison,Poison,1.60.1.71619
+14130,Muculent Fever,Disease,1.60.1.71619
+14279,Viper Sting,Poison,1.60.1.71619
+14280,Viper Sting,Poison,1.60.1.71619
+14308,Freezing Trap,Magic,1.60.1.71619
+14309,Freezing Trap,Magic,1.60.1.71619
+14326,Scare Beast,Magic,1.60.1.71619
+14327,Scare Beast,Magic,1.60.1.71619
+14515,Dominate Mind,Magic,1.60.1.71619
+14517,Crusader Strike,Magic,1.60.1.71619
+14518,Crusader Strike,Magic,1.60.1.71619
+14532,Creeper Venom,Poison,1.60.1.71619
+14533,Disjunction,Magic,1.60.1.71619
+14534,Barbed Sting,Poison,1.60.1.71619
+14535,Dredge Sickness,Disease,1.60.1.71619
+14538,Aural Shock,Curse,1.60.1.71619
+14539,Putrid Enzyme,Disease,1.60.1.71619
+14621,Polymorph,Magic,1.60.1.71619
+14792,Venomhide Poison,Poison,1.60.1.71619
+14795,Venomhide Poison,Poison,1.60.1.71619
+14868,Curse of Agony,Curse,1.60.1.71619
+14875,Curse of Agony,Curse,1.60.1.71619
+14897,Slowing Poison,Poison,1.60.1.71619
+14907,Frost Nova,Magic,1.60.1.71619
+15039,Flame Shock,Magic,1.60.1.71619
+15042,Curse of Blood,Curse,1.60.1.71619
+15063,Frost Nova,Magic,1.60.1.71619
+15096,Flame Shock,Magic,1.60.1.71619
+15128,Mark of Flames,Magic,1.60.1.71619
+15258,Shadow Weaving,Magic,1.60.1.71619
+15269,Blackout,Magic,1.60.1.71619
+15286,Vampiric Embrace,Curse,1.60.1.71619
+15470,Curse of Tongues,Curse,1.60.1.71619
+15475,Baneful Poison,Poison,1.60.1.71619
+15487,Silence,Magic,1.60.1.71619
+15505,Immolate,Magic,1.60.1.71619
+15531,Frost Nova,Magic,1.60.1.71619
+15532,Frost Nova,Magic,1.60.1.71619
+15534,Polymorph,Magic,1.60.1.71619
+15535,Enveloping Winds,Magic,1.60.1.71619
+15570,Immolate,Magic,1.60.1.71619
+15616,Flame Shock,Magic,1.60.1.71619
+15654,Shadow Word: Pain,Magic,1.60.1.71619
+15656,Poisonous Stab,Poison,1.60.1.71619
+15661,Immolate,Magic,1.60.1.71619
+15664,Venom Spit,Poison,1.60.1.71619
+15728,Plague Cloud,Disease,1.60.1.71619
+15730,Curse of Mending,Curse,1.60.1.71619
+15732,Immolate,Magic,1.60.1.71619
+15798,Moonfire,Magic,1.60.1.71619
+15802,Shrink,Curse,1.60.1.71619
+15848,Festering Rash,Disease,1.60.1.71619
+15859,Dominate Mind,Magic,1.60.1.71619
+15876,Ice Blast,Magic,1.60.1.71619
+15970,Sleep,Magic,1.60.1.71619
+16071,Curse of the Firebrand,Curse,1.60.1.71619
+16097,Hex,Magic,1.60.1.71619
+16098,Curse of Blood,Curse,1.60.1.71619
+16104,Crystallize,Magic,1.60.1.71619
+16128,Infected Bite,Disease,1.60.1.71619
+16143,Cadaver Worms,Disease,1.60.1.71619
+16168,Flame Buffet,Magic,1.60.1.71619
+16186,Fevered Plague,Disease,1.60.1.71619
+16231,Curse of Recklessness,Curse,1.60.1.71619
+16247,Curse of Thorns,Curse,1.60.1.71619
+16333,Debilitating Touch,Magic,1.60.1.71619
+16336,Haunting Phantoms,Curse,1.60.1.71619
+16350,Freeze,Magic,1.60.1.71619
+16400,Poison,Poison,1.60.1.71619
+16401,Poison,Poison,1.60.1.71619
+16402,Corruption,Magic,1.60.1.71619
+16427,Virulent Poison,Poison,1.60.1.71619
+16429,Piercing Shadow,Curse,1.60.1.71619
+16430,Soul Tap,Magic,1.60.1.71619
+16432,Plague Mist,Disease,1.60.1.71619
+16448,Black Rot,Disease,1.60.1.71619
+16449,Maggot Slime,Disease,1.60.1.71619
+16451,Judge's Gavel,Magic,1.60.1.71619
+16458,Ghoul Plague,Disease,1.60.1.71619
+16460,Festering Bites,Poison,1.60.1.71619
+16461,Slime Dysentery,Disease,1.60.1.71619
+16468,Mother's Milk,Poison,1.60.1.71619
+16498,Faerie Fire,Magic,1.60.1.71619
+16528,Numbing Pain,Poison,1.60.1.71619
+16536,Flame Buffet,Magic,1.60.1.71619
+16552,Venom Spit,Poison,1.60.1.71619
+16555,Drowning Death,Magic,1.60.1.71619
+16567,Tainted Mind,Curse,1.60.1.71619
+16573,Putrid Bile,Poison,1.60.1.71619
+16608,Drain Life,Magic,1.60.1.71619
+16798,Enchanting Lullaby,Magic,1.60.1.71619
+16803,Flash Freeze,Magic,1.60.1.71619
+16804,Flame Shock,Magic,1.60.1.71619
+16838,Banshee Shriek,Magic,1.60.1.71619
+16866,Venom Spit,Poison,1.60.1.71619
+16867,Banshee Curse,Curse,1.60.1.71619
+16871,Bleakwood Curse,Curse,1.60.1.71619
+17008,Drain Mana,Magic,1.60.1.71619
+17105,Banshee Curse,Curse,1.60.1.71619
+17140,Holy Fire,Magic,1.60.1.71619
+17141,Holy Fire,Magic,1.60.1.71619
+17142,Holy Fire,Magic,1.60.1.71619
+17146,Shadow Word: Pain,Magic,1.60.1.71619
+17158,Venom Spit,Poison,1.60.1.71619
+17170,Fatal Sting,Poison,1.60.1.71619
+17172,Hex,Magic,1.60.1.71619
+17173,Drain Life,Magic,1.60.1.71619
+17183,Poison,Poison,1.60.1.71619
+17196,Seeping Willow,Poison,1.60.1.71619
+17197,Maggot Goo,Poison,1.60.1.71619
+17213,Curse of Vengeance,Curse,1.60.1.71619
+17227,Curse of Weakness,Curse,1.60.1.71619
+17230,Infected Wound,Disease,1.60.1.71619
+17238,Drain Life,Magic,1.60.1.71619
+17243,Drain Mana,Magic,1.60.1.71619
+17281,Crusader Strike,Magic,1.60.1.71619
+17286,Crusader's Hammer,Magic,1.60.1.71619
+17292,Poison,Poison,1.60.1.71619
+17293,Burning Winds,Magic,1.60.1.71619
+17333,Spider's Kiss,Magic,1.60.1.71619
+17511,Poison,Poison,1.60.1.71619
+17620,Drain Life,Magic,1.60.1.71619
+17639,Wail of the Banshee,Curse,1.60.1.71619
+17682,Drain Mana,Magic,1.60.1.71619
+17692,Marduk's Curse,Curse,1.60.1.71619
+17738,Curse of the Plague Rat,Curse,1.60.1.71619
+17745,Diseased Spit,Disease,1.60.1.71619
+17771,Curse of Agony,Curse,1.60.1.71619
+17794,Shadow Vulnerability,Magic,1.60.1.71619
+17820,Veil of Shadow,Curse,1.60.1.71619
+17831,Call of the Grave,Curse,1.60.1.71619
+17883,Immolate,Magic,1.60.1.71619
+17925,Death Coil,Magic,1.60.1.71619
+17926,Death Coil,Magic,1.60.1.71619
+17928,Howl of Terror,Magic,1.60.1.71619
+18077,Poison,Poison,1.60.1.71619
+18149,Volatile Infection,Disease,1.60.1.71619
+18151,Noxious Catalyst,Disease,1.60.1.71619
+18159,Curse of the Vengeful Centaur,Curse,1.60.1.71619
+18165,Holy Fire,Magic,1.60.1.71619
+18197,Poison,Poison,1.60.1.71619
+18203,Poison,Poison,1.60.1.71619
+18208,Poison,Poison,1.60.1.71619
+18223,Curse of Exhaustion,Curse,1.60.1.71619
+18266,Curse of Agony,Curse,1.60.1.71619
+18267,Curse of Weakness,Curse,1.60.1.71619
+18270,Dark Plague,Disease,1.60.1.71619
+18278,Silence,Magic,1.60.1.71619
+18289,Creeping Mold,Disease,1.60.1.71619
+18327,Silence,Magic,1.60.1.71619
+18376,Corruption,Magic,1.60.1.71619
+18469,Counterspell - Silenced,Magic,1.60.1.71619
+18498,Silenced,Magic,1.60.1.71619
+18502,Curse of Hakkar,Curse,1.60.1.71619
+18503,Hex,Magic,1.60.1.71619
+18543,Flame Lash,Magic,1.60.1.71619
+18545,Scorpid Sting,Poison,1.60.1.71619
+18557,Drain Life,Magic,1.60.1.71619
+18633,Weakening Disease,Disease,1.60.1.71619
+18647,Banish,Magic,1.60.1.71619
+18657,Hibernate,Magic,1.60.1.71619
+18658,Hibernate,Magic,1.60.1.71619
+18671,Curse of Agony,Curse,1.60.1.71619
+18702,Curse of the Darkmaster,Curse,1.60.1.71619
+18763,Freeze,Magic,1.60.1.71619
+18798,Freeze,Magic,1.60.1.71619
+18948,Dark Energy,Curse,1.60.1.71619
+18949,Atal'ai Poison,Poison,1.60.1.71619
+18958,Flame Lash,Magic,1.60.1.71619
+19185,Entrapment,Magic,1.60.1.71619
+19249,Touch of Weakness,Curse,1.60.1.71619
+19251,Touch of Weakness,Curse,1.60.1.71619
+19252,Touch of Weakness,Curse,1.60.1.71619
+19253,Touch of Weakness,Curse,1.60.1.71619
+19254,Touch of Weakness,Curse,1.60.1.71619
+19276,Devouring Plague,Disease,1.60.1.71619
+19277,Devouring Plague,Disease,1.60.1.71619
+19278,Devouring Plague,Disease,1.60.1.71619
+19279,Devouring Plague,Disease,1.60.1.71619
+19280,Devouring Plague,Disease,1.60.1.71619
+19281,Hex of Weakness,Curse,1.60.1.71619
+19282,Hex of Weakness,Curse,1.60.1.71619
+19283,Hex of Weakness,Curse,1.60.1.71619
+19284,Hex of Weakness,Curse,1.60.1.71619
+19285,Hex of Weakness,Curse,1.60.1.71619
+19365,Ancient Dread,Magic,1.60.1.71619
+19366,Cauterizing Flames,Magic,1.60.1.71619
+19367,Withering Heat,Magic,1.60.1.71619
+19369,Ancient Despair,Magic,1.60.1.71619
+19372,Ancient Hysteria,Curse,1.60.1.71619
+19393,Soul Burn,Magic,1.60.1.71619
+19408,Panic,Magic,1.60.1.71619
+19448,Poison,Poison,1.60.1.71619
+19469,Poison Mind,Poison,1.60.1.71619
+19479,Tainted Blood Effect,Magic,1.60.1.71619
+19635,Incite Flames,Magic,1.60.1.71619
+19652,Tainted Blood Effect,Magic,1.60.1.71619
+19653,Tainted Blood Effect,Magic,1.60.1.71619
+19654,Tainted Blood Effect,Magic,1.60.1.71619
+19659,Ignite Mana,Magic,1.60.1.71619
+19702,Impending Doom,Magic,1.60.1.71619
+19703,Lucifron's Curse,Curse,1.60.1.71619
+19713,Shazzrah's Curse,Curse,1.60.1.71619
+19716,Gehennas' Curse,Curse,1.60.1.71619
+19727,Aquatic Miasma,Curse,1.60.1.71619
+19755,Frightalon,Curse,1.60.1.71619
+19776,Shadow Word: Pain,Magic,1.60.1.71619
+19821,Arcane Bomb,Magic,1.60.1.71619
+19970,Entangling Roots,Magic,1.60.1.71619
+19971,Entangling Roots,Magic,1.60.1.71619
+19972,Entangling Roots,Magic,1.60.1.71619
+19973,Entangling Roots,Magic,1.60.1.71619
+19974,Entangling Roots,Magic,1.60.1.71619
+19975,Entangling Roots,Magic,1.60.1.71619
+20006,Unholy Curse,Magic,1.60.1.71619
+20066,Repentance,Magic,1.60.1.71619
+20294,Immolate,Magic,1.60.1.71619
+20604,Dominate Mind,Magic,1.60.1.71619
+20629,Corrosive Venom Spit,Poison,1.60.1.71619
+20654,Entangling Roots,Magic,1.60.1.71619
+20656,Faerie Fire,Magic,1.60.1.71619
+20663,Sleep,Magic,1.60.1.71619
+20669,Sleep,Magic,1.60.1.71619
+20683,Highlord's Justice,Magic,1.60.1.71619
+20699,Entangling Roots,Magic,1.60.1.71619
+20740,Dominate Mind,Magic,1.60.1.71619
+20743,Drain Life,Magic,1.60.1.71619
+20787,Immolate,Magic,1.60.1.71619
+20800,Immolate,Magic,1.60.1.71619
+20812,Cripple,Magic,1.60.1.71619
+20826,Immolate,Magic,1.60.1.71619
+20989,Sleep,Magic,1.60.1.71619
+21007,Curse of Weakness,Curse,1.60.1.71619
+21048,Curse of the Tribes,Curse,1.60.1.71619
+21056,Mark of Kazzak,Curse,1.60.1.71619
+21062,Putrid Breath,Disease,1.60.1.71619
+21063,Twisted Reflection,Magic,1.60.1.71619
+21067,Poison Bolt,Poison,1.60.1.71619
+21068,Corruption,Magic,1.60.1.71619
+21069,Larva Goo,Poison,1.60.1.71619
+21151,Gutgore Ripper,Curse,1.60.1.71619
+21183,Judgement of the Crusader,Magic,1.60.1.71619
+21331,Entangling Roots,Magic,1.60.1.71619
+21670,Faerie Fire,Magic,1.60.1.71619
+21687,Toxic Volley,Poison,1.60.1.71619
+21787,Deadly Poison,Poison,1.60.1.71619
+21952,Poison,Poison,1.60.1.71619
+21971,Poison Bolt,Poison,1.60.1.71619
+22127,Entangling Roots,Magic,1.60.1.71619
+22206,Moonfire,Magic,1.60.1.71619
+22274,Greater Polymorph,Magic,1.60.1.71619
+22335,Bottle of Poison,Poison,1.60.1.71619
+22371,Curse of Impotence,Curse,1.60.1.71619
+22412,Virulent Poison,Poison,1.60.1.71619
+22415,Entangling Roots,Magic,1.60.1.71619
+22419,Riptide,Magic,1.60.1.71619
+22420,Submersion,Magic,1.60.1.71619
+22423,Flame Shock,Magic,1.60.1.71619
+22433,Flame Buffet,Magic,1.60.1.71619
+22438,Mark of Detonation,Magic,1.60.1.71619
+22478,Intense Pain,Magic,1.60.1.71619
+22566,Hex,Magic,1.60.1.71619
+22645,Frost Nova,Magic,1.60.1.71619
+22661,Enervate,Poison,1.60.1.71619
+22662,Wither,Disease,1.60.1.71619
+22666,Silence,Magic,1.60.1.71619
+22678,Fear,Magic,1.60.1.71619
+22687,Veil of Shadow,Curse,1.60.1.71619
+22692,Petrify,Magic,1.60.1.71619
+22713,Flame Buffet,Magic,1.60.1.71619
+22744,Chains of Ice,Magic,1.60.1.71619
+22800,Entangling Roots,Magic,1.60.1.71619
+22924,Grasping Vines,Magic,1.60.1.71619
+22937,Poison Bolt,Poison,1.60.1.71619
+23038,Flame Shock,Magic,1.60.1.71619
+23072,Seething Plague,Disease,1.60.1.71619
+23103,Enveloping Winds,Magic,1.60.1.71619
+23127,Death's Door,Disease,1.60.1.71619
+23153,Brood Affliction: Blue,Magic,1.60.1.71619
+23154,Brood Affliction: Black,Curse,1.60.1.71619
+23155,Brood Affliction: Red,Disease,1.60.1.71619
+23169,Brood Affliction: Green,Poison,1.60.1.71619
+23224,Veil of Shadow,Curse,1.60.1.71619
+23244,Corrupted Stamina,Disease,1.60.1.71619
+23260,Entropic Sting,Poison,1.60.1.71619
+23268,Shadow Word: Pain,Magic,1.60.1.71619
+23298,Demonic Doom,Magic,1.60.1.71619
+23380,Moonfire,Magic,1.60.1.71619
+23417,Smother,Magic,1.60.1.71619
+23577,Expose Weakness,Magic,1.60.1.71619
+23603,Wild Polymorph,Magic,1.60.1.71619
+23775,Stun Forever,Magic,1.60.1.71619
+23860,Holy Fire,Magic,1.60.1.71619
+23862,Venom Spit,Poison,1.60.1.71619
+23918,Sonic Burst,Magic,1.60.1.71619
+23952,Shadow Word: Pain,Magic,1.60.1.71619
+24002,Tranquilizing Poison,Poison,1.60.1.71619
+24003,Tranquilizing Poison,Poison,1.60.1.71619
+24011,Venom Spit,Poison,1.60.1.71619
+24053,Hex,Magic,1.60.1.71619
+24054,Shrink,Curse,1.60.1.71619
+24097,Poison,Poison,1.60.1.71619
+24099,Poison Bolt Volley,Poison,1.60.1.71619
+24111,Corrosive Poison,Poison,1.60.1.71619
+24152,Whipweed Roots,Magic,1.60.1.71619
+24212,Shadow Word: Pain,Magic,1.60.1.71619
+24300,Drain Life,Magic,1.60.1.71619
+24306,Delusions of Jin'do,Curse,1.60.1.71619
+24321,Poisonous Blood,Poison,1.60.1.71619
+24335,Wyvern Sting,Poison,1.60.1.71619
+24336,Wyvern Sting,Poison,1.60.1.71619
+24339,Infected Bite,Disease,1.60.1.71619
+24583,Scorpid Poison,Poison,1.60.1.71619
+24586,Scorpid Poison,Poison,1.60.1.71619
+24587,Scorpid Poison,Poison,1.60.1.71619
+24618,Drain Life,Magic,1.60.1.71619
+24640,Scorpid Poison,Poison,1.60.1.71619
+24648,Entangling Roots,Magic,1.60.1.71619
+24673,Curse of Blood,Curse,1.60.1.71619
+24674,Veil of Shadow,Curse,1.60.1.71619
+24687,Aspect of Jeklik,Magic,1.60.1.71619
+24688,Aspect of Venoxis,Poison,1.60.1.71619
+24725,Debilitate,Poison,1.60.1.71619
+24928,Volatile Infection,Disease,1.60.1.71619
+24957,Moonfire,Magic,1.60.1.71619
+25050,Mark of Flames,Magic,1.60.1.71619
+25053,Venom Spit,Poison,1.60.1.71619
+25187,Hive'Zara Catalyst,Poison,1.60.1.71619
+25195,Curse of Tongues,Curse,1.60.1.71619
+25262,Abomination Spit,Poison,1.60.1.71619
+25295,Serpent Sting,Poison,1.60.1.71619
+25349,Deadly Poison V,Poison,1.60.1.71619
+25424,Poison Bolt,Poison,1.60.1.71619
+25497,Venom Spit,Poison,1.60.1.71619
+25605,Poison,Poison,1.60.1.71619
+25645,Poison,Poison,1.60.1.71619
+25651,Flame Buffet,Magic,1.60.1.71619
+25668,Flame Buffet,Magic,1.60.1.71619
+25774,Mind Shatter,Magic,1.60.1.71619
+25809,Crippling Poison,Poison,1.60.1.71619
+25810,Mind-numbing Poison,Poison,1.60.1.71619
+25811,Poison Bolt,Poison,1.60.1.71619
+25812,Toxic Volley,Poison,1.60.1.71619
+25816,Hex of Weakness,Curse,1.60.1.71619
+25991,Poison Bolt Volley,Poison,1.60.1.71619
+26069,Silence,Magic,1.60.1.71619
+26070,Fear,Magic,1.60.1.71619
+26071,Entangling Roots,Magic,1.60.1.71619
+26072,Dust Cloud,Magic,1.60.1.71619
+26078,Vekniss Catalyst,Poison,1.60.1.71619
+26108,Glimpse of Madness,Magic,1.60.1.71619
+26180,Wyvern Sting,Poison,1.60.1.71619
+26580,Fear,Magic,1.60.1.71619
+26601,Poison Bolt,Poison,1.60.1.71619
+26641,Aura of Fear,Magic,1.60.1.71619
+26977,Curse of the Elemental Lord,Curse,1.60.1.71619
+27559,Silence,Magic,1.60.1.71619
+27565,Banish,Magic,1.60.1.71619
+27605,Shadow Word: Pain,Magic,1.60.1.71619
+27641,Fear,Magic,1.60.1.71619
+27737,Moonfire,Magic,1.60.1.71619
+27760,Polymorph,Magic,1.60.1.71619
+27868,Freeze,Magic,1.60.1.71619
+27990,Fear,Magic,1.60.1.71619
+27994,Drain Life,Magic,1.60.1.71619
+28169,Mutating Injection,Disease,1.60.1.71619
+28270,Polymorph: Cow,Magic,1.60.1.71619
+28271,Polymorph,Magic,1.60.1.71619
+28272,Polymorph,Magic,1.60.1.71619
+28311,Slime Bolt,Poison,1.60.1.71619
+28342,Breath of Sargeras,Curse,1.60.1.71619
+28350,Veil of Darkness,Curse,1.60.1.71619
+28431,Poison Charge,Poison,1.60.1.71619
+28440,Veil of Shadow,Curse,1.60.1.71619
+28542,Life Drain,Curse,1.60.1.71619
+28772,Elemental Vulnerability,Magic,1.60.1.71619
+28776,Necrotic Poison,Poison,1.60.1.71619
+28796,Poison Bolt Volley,Poison,1.60.1.71619
+29168,Fear,Magic,1.60.1.71619
+29212,Cripple,Magic,1.60.1.71619
+29213,Curse of the Plaguebringer,Curse,1.60.1.71619
+29848,Polymorph,Magic,1.60.1.71619
+29849,Frost Nova,Magic,1.60.1.71619
+29865,Poison Aura,Poison,1.60.1.71619
+29998,Decrepit Fever,Disease,1.60.1.71619
+30002,Fear,Magic,1.60.1.71619
+30080,Retching Plague,Disease,1.60.1.71619
+30081,Retching Plague,Disease,1.60.1.71619
+30094,Frost Nova,Magic,1.60.1.71619
+30113,Putrid Bite,Disease,1.60.1.71619
+32309,Slime Bolt,Poison,1.60.1.71619
+43958,You're Infected!,Disease,1.60.1.71619
+348005,Poison,Poison,1.60.1.71619
+367740,Creeping Chill,Magic,1.60.1.71619
+367741,Frozen Solid,Magic,1.60.1.71619
+368329,Nightmare Brambles,Magic,1.60.1.71619
+368615,Pulse Lightning,Magic,1.60.1.71619
+370439,Gooped,Poison,1.60.1.71619
+402791,Curse of Shadow,Curse,1.60.1.71619
+402792,Curse of the Elements,Curse,1.60.1.71619
+402794,Curse of Tongues,Curse,1.60.1.71619
+403501,Haunt,Magic,1.60.1.71619
+404275,Aqua Strike,Magic,1.60.1.71619
+407546,Freezing Arrow,Magic,1.60.1.71619
+410140,Spider Venom,Poison,1.60.1.71619
+410163,Necrotic Infection,Disease,1.60.1.71619
+411956,Curse of Blackfathom,Curse,1.60.1.71619
+412538,Ignite,Magic,1.60.1.71619
+418441,Encroaching Leprosy,Disease,1.60.1.71619
+418442,Toxic Gas,Poison,1.60.1.71619
+422996,Ancient Corrosive Poison,Poison,1.60.1.71619
+425204,Void Plague,Disease,1.60.1.71619
+425239,Shadowy Chains,Magic,1.60.1.71619
+425728,Serpent Sting,Poison,1.60.1.71619
+425729,Serpent Sting,Poison,1.60.1.71619
+425730,Serpent Sting,Poison,1.60.1.71619
+425732,Serpent Sting,Poison,1.60.1.71619
+425733,Serpent Sting,Poison,1.60.1.71619
+425734,Serpent Sting,Poison,1.60.1.71619
+425735,Serpent Sting,Poison,1.60.1.71619
+425736,Serpent Sting,Poison,1.60.1.71619
+425737,Serpent Sting,Poison,1.60.1.71619
+425891,Scared,Magic,1.60.1.71619
+426495,Shadowy Chains,Magic,1.60.1.71619
+427143,Curse of Vulnerability,Curse,1.60.1.71619
+427717,Unstable Affliction,Magic,1.60.1.71619
+427719,Unstable Affliction,Magic,1.60.1.71619
+428739,Deep Freeze,Magic,1.60.1.71619
+429687,Dominate Mind,Magic,1.60.1.71619
+429688,Dominate Mind,Magic,1.60.1.71619
+433546,Radiation Burn,Disease,1.60.1.71619
+434312,Deadly Poison,Poison,1.60.1.71619
+434313,Deadly Poison II,Poison,1.60.1.71619
+434314,Deadly Poison III,Poison,1.60.1.71619
+434315,Deadly Poison IV,Poison,1.60.1.71619
+434316,Deadly Poison V,Poison,1.60.1.71619
+434724,Radiation Sickness,Disease,1.60.1.71619
+434754,Polymorph,Magic,1.60.1.71619
+434841,Mekkatorque's Arcano-Shredder,Curse,1.60.1.71619
+435169,Poison Cloud,Poison,1.60.1.71619
+435991,Entangling Roots,Magic,1.60.1.71619
+436100,Petrify,Magic,1.60.1.71619
+437132,Dreamstate,Magic,1.60.1.71619
+437390,Lethargic Poison,Poison,1.60.1.71619
+437425,Lethargic Poison,Poison,1.60.1.71619
+437532,Screeching Fear,Magic,1.60.1.71619
+437809,Holy Fire,Magic,1.60.1.71619
+437868,Agonizing Weakness,Curse,1.60.1.71619
+437915,Hammers of Justice,Magic,1.60.1.71619
+437927,Shadow Sermon: Pain,Magic,1.60.1.71619
+437928,Psychic Scream,Magic,1.60.1.71619
+438089,Poison Dart,Poison,1.60.1.71619
+438142,Gunk,Disease,1.60.1.71619
+438720,Freezing,Magic,1.60.1.71619
+438721,Frozen Solid,Magic,1.60.1.71619
+438727,Radiation Sickness,Disease,1.60.1.71619
+439471,Sebacious Poison,Poison,1.60.1.71619
+439472,Numbing Poison,Poison,1.60.1.71619
+439473,Atrophic Poison,Poison,1.60.1.71619
+440574,Earthgrab,Magic,1.60.1.71619
+440667,Vindication,Magic,1.60.1.71619
+440675,Righteous Judgement,Magic,1.60.1.71619
+440892,Curse of the Elements,Curse,1.60.1.71619
+443964,Spirit Chains,Curse,1.60.1.71619
+443975,Spirit Chains,Curse,1.60.1.71619
+443990,Frightsome Howl,Magic,1.60.1.71619
+444039,Insanity,Magic,1.60.1.71619
+444046,Curse of Tongues,Curse,1.60.1.71619
+445498,Bellowing Roar,Magic,1.60.1.71619
+445867,Recurrent Nightmare,Disease,1.60.1.71619
+446294,Virulent Breath,Poison,1.60.1.71619
+446319,Triple Bolt,Poison,1.60.1.71619
+446362,Curse of Blood,Curse,1.60.1.71619
+446364,Frailty,Magic,1.60.1.71619
+446391,Torment,Magic,1.60.1.71619
+446573,Plagued Shot,Disease,1.60.1.71619
+446639,Dessicated Dreams,Magic,1.60.1.71619
+446728,Judgement of the Loa,Magic,1.60.1.71619
+447563,Blind,Poison,1.60.1.71619
+447894,Sting of the Serpent,Poison,1.60.1.71619
+448107,Blood Howl,Magic,1.60.1.71619
+448572,Sleep,Magic,1.60.1.71619
+449432,Curse of Doom,Curse,1.60.1.71619
+449907,Arcane Explosion,Magic,1.60.1.71619
+449920,Malevolence,Magic,1.60.1.71619
+450600,Hex,Magic,1.60.1.71619
+450607,Wandering Plague,Disease,1.60.1.71619
+450640,Wandering Plague,Disease,1.60.1.71619
+450643,Volatile Infection,Disease,1.60.1.71619
+450646,Shadow Word: Pain,Magic,1.60.1.71619
+450662,Sleep,Magic,1.60.1.71619
+455868,Revealed Weakness,Magic,1.60.1.71619
+456496,Judgement of the Crusader,Magic,1.60.1.71619
+457326,Hex,Curse,1.60.1.71619
+458820,Occult Poison I,Poison,1.60.1.71619
+460690,Entangling Roots,Magic,1.60.1.71619
+460755,Veil of Shadow,Curse,1.60.1.71619
+460756,Sleep,Magic,1.60.1.71619
+460931,Impending Doom,Magic,1.60.1.71619
+460932,Lucifron's Curse,Curse,1.60.1.71619
+461125,Panic,Magic,1.60.1.71619
+461232,Gehennas' Curse,Curse,1.60.1.71619
+461343,Shazzrah's Curse,Curse,1.60.1.71619
+461682,Gutgore Ripper,Curse,1.60.1.71619
+461966,Vampiric Embrace,Curse,1.60.1.71619
+462178,Enfeeble,Curse,1.60.1.71619
+462250,Curse of Agony,Curse,1.60.1.71619
+462577,Sleep,Magic,1.60.1.71619
+462664,Arcane Bomb,Magic,1.60.1.71619
+463448,Frost Nova,Magic,1.60.1.71619
+464650,Frozen Solid,Magic,1.60.1.71619
+465230,Entrapment,Magic,1.60.1.71619
+467127,Blessing of Shirvallah,Magic,1.60.1.71619
+468012,Sonic Burst,Magic,1.60.1.71619
+468475,Poison,Poison,1.60.1.71619
+469065,Ground Tremor,Magic,1.60.1.71619
+469132,Broodling Venom,Poison,1.60.1.71619
+469155,Deep Sleep,Magic,1.60.1.71619
+469433,Poison Bolt,Poison,1.60.1.71619
+469521,Fear,Magic,1.60.1.71619
+469537,Bile Vomit,Poison,1.60.1.71619
+469548,Disease Buffet,Disease,1.60.1.71619
+469793,Fear,Magic,1.60.1.71619
+469879,Fear,Magic,1.60.1.71619
+473496,Explosive Sand Trap,Magic,1.60.1.71619
+1213155,Volatile Infection,Disease,1.60.1.71619
+1213253,Entangling Roots,Magic,1.60.1.71619
+1213268,Hunter's Mark,Magic,1.60.1.71619
+1213301,Hammer of Justice,Magic,1.60.1.71619
+1213332,Mind Control,Magic,1.60.1.71619
+1213450,Corruption,Magic,1.60.1.71619
+1213452,Fear,Magic,1.60.1.71619
+1213482,Flame Shock,Magic,1.60.1.71619
+1213924,Arcane Megabomb,Magic,1.60.1.71619
+1214170,Occult Poison II,Poison,1.60.1.71619
+1214205,Glimpse of Madness,Magic,1.60.1.71619
+1214273,Silence,Magic,1.60.1.71619
+1214956,Curse of Despair,Curse,1.60.1.71619
+1215753,Wyvern Sting,Poison,1.60.1.71619
+1218358,Rabid Frenzy,Disease,1.60.1.71619
+1219020,Creeping Darkness,Magic,1.60.1.71619
+1219090,Strangulate,Magic,1.60.1.71619
+1219121,Blood Plague,Disease,1.60.1.71619
+1219124,Frost Fever,Disease,1.60.1.71619
+1219153,Mark of Blood,Magic,1.60.1.71619
+1220533,Stygian Grip,Magic,1.60.1.71619
+1220845,Cursed Webbing,Magic,1.60.1.71619
+1220855,Frost Nova,Magic,1.60.1.71619
+1220926,Curse of Decay,Curse,1.60.1.71619
+1221577,Doom,Curse,1.60.1.71619
+1222563,Fear,Magic,1.60.1.71619
+1222578,Sleep,Magic,1.60.1.71619
+1222942,Flame Shock,Magic,1.60.1.71619
+1222989,Blight,Disease,1.60.1.71619
+1223265,Frailty,Magic,1.60.1.71619
+1223963,Corruption,Magic,1.60.1.71619
+1225228,Bane of Havoc,Curse,1.60.1.71619
+1230086,Threat of Arrest,Magic,1.60.1.71619
+1230203,Incite Truth,Magic,1.60.1.71619
+1230206,Snuff Out,Curse,1.60.1.71619
+1230228,Pity,Magic,1.60.1.71619
+1231261,Rot,Disease,1.60.1.71619
+1231301,Ablaze,Magic,1.60.1.71619
+1231310,Watchman's Mark,Magic,1.60.1.71619
+1231324,Rabies,Disease,1.60.1.71619
+1231509,Curse of Shame,Curse,1.60.1.71619
+1231579,Rapid Poison,Poison,1.60.1.71619
+1231580,Foul Disease,Disease,1.60.1.71619
+1231592,Drowning Shallows,Curse,1.60.1.71619
+1231616,Soporific,Magic,1.60.1.71619
+1231695,Condemned,Magic,1.60.1.71619
+1231885,Screeching Fear,Magic,1.60.1.71619
+1232979,Serpent Sting,Poison,1.60.1.71619
+1232980,Serpent Sting,Poison,1.60.1.71619
+1232981,Serpent Sting,Poison,1.60.1.71619
+1232982,Serpent Sting,Poison,1.60.1.71619
+1233077,Curse of Agony,Curse,1.60.1.71619
+1233901,Noxious Poison,Poison,1.60.1.71619
+1234893,Crusader Strike,Magic,1.60.1.71619
+1235317,Immolate,Magic,1.60.1.71619
+1235327,Decrepit Fever,Disease,1.60.1.71619
+1235328,Curse of Impotence,Curse,1.60.1.71619
+1236162,Holy Fire,Magic,1.60.1.71619
+1236174,Polymorph,Magic,1.60.1.71619
+1236182,Crusader Strike,Magic,1.60.1.71619
+1236287,Holy Fire,Magic,1.60.1.71619
+1236290,Polymorph,Magic,1.60.1.71619
+1238289,Earthbound,Magic,1.60.1.71619
+1240686,Slow,Magic,1.60.1.71619
+1240688,Entangle,Magic,1.60.1.71619
+1240738,Drain Vitality,Magic,1.60.1.71619
+1240869,Manamorph,Magic,1.60.1.71619
+1242871,Solar Burst,Magic,1.60.1.71619
+1242913,Harvest Curse,Magic,1.60.1.71619
+1242971,Unstable Affliction,Magic,1.60.1.71619
+1242972,Unstable Affliction,Magic,1.60.1.71619
+1244967,Hallow's Curse,Curse,1.60.1.71619
+1248000,Flame Shock,Magic,1.60.1.71619
+1248947,Fel-Tainted Spittle,Poison,1.60.1.71619
+1249033,Lingering Fel Disease,Disease,1.60.1.71619
+1249834,Scared,Magic,1.60.1.71619
+1250381,Entangling Roots,Magic,1.60.1.71619
+1253552,Foul Volley,Poison,1.60.1.71619
+1258971,Mycosis,Disease,1.60.1.71619
+1263260,Thornwhip,Poison,1.60.1.71619
+1263640,Entangling Roots,Magic,1.60.1.71619
+1263989,Poison Dart,Poison,1.60.1.71619
+1264747,Serpent Sting,Poison,1.60.1.71619
+1266011,Life Drain,Magic,1.60.1.71619
+1269337,EZ-Thro Mana Bomb,Magic,1.60.1.71619
+1270650,Lunar Fire,Magic,1.60.1.71619
+1270651,Umbral Fire,Magic,1.60.1.71619
+1270942,Poultryized!,Magic,1.60.1.71619
+1270943,Poultryized!,Magic,1.60.1.71619
+1270944,Poultryized!,Magic,1.60.1.71619
+1271351,Lunar Mark,Magic,1.60.1.71619
+1271352,Umbral Mark,Magic,1.60.1.71619
+1271513,Venom Spit,Poison,1.60.1.71619
+1271593,Fear,Magic,1.60.1.71619
+1280468,Moonfire,Magic,1.60.1.71619
+1280639,Grip of the Legion,Curse,1.60.1.71619
+1281469,Cursed,Curse,1.60.1.71619
+1281470,Diseased,Disease,1.60.1.71619
+1281471,Poisoned,Poison,1.60.1.71619
+1283087,Curse of Blood,Curse,1.60.1.71619
+1283313,Poison Bolt Volley,Poison,1.60.1.71619
+1283361,Curse of Weakness,Curse,1.60.1.71619
+1283416,Poisonous Stab,Poison,1.60.1.71619
+1283806,Grip of the Legion,Disease,1.60.1.71619
+1283850,Lunar Cascade,Magic,1.60.1.71619
+1283934,Fear,Magic,1.60.1.71619
+1285053,Glorp,Poison,1.60.1.71619
+1287756,Fiery Talons,Magic,1.60.1.71619
+1288462,Spectral Rend,Curse,1.60.1.71619
+1288558,Enfeeble,Curse,1.60.1.71619
+1288559,Bloom,Poison,1.60.1.71619
+1288560,Wither,Disease,1.60.1.71619
+1289133,Mass Insect Swarm,Poison,1.60.1.71619
+1289435,Tortured Mind,Curse,1.60.1.71619
+1289447,Frost Nova,Magic,1.60.1.71619
+1289452,Faerie Fire,Magic,1.60.1.71619
+1289531,Blooming Rot,Disease,1.60.1.71619
+1289532,Blooming Rot,Disease,1.60.1.71619
+1290060,Infected Bite,Disease,1.60.1.71619
+1290950,Brain Damage,Curse,1.60.1.71619
+1291663,Poison,Poison,1.60.1.71619
+1292252,Worgenbane,Magic,1.60.1.71619
+1292328,Ruinous Blight,Poison,1.60.1.71619
+1292602,Anvilmar's Curse,Curse,1.60.1.71619
+1292657,Corrosive Poison,Poison,1.60.1.71619
+1293228,Combust,Magic,1.60.1.71619
+1293654,Silence,Magic,1.60.1.71619
+1293693,Haunt,Magic,1.60.1.71619
+1293694,Haunt,Magic,1.60.1.71619
+1293696,Demonic Brand,Magic,1.60.1.71619
+1294112,Entangling Roots,Magic,1.60.1.71619
+1294208,Slow Poison,Poison,1.60.1.71619
+1294313,Terrifying Roar,Magic,1.60.1.71619
+1294431,Shadow Lash,Magic,1.60.1.71619
+1294537,Incinerator,Magic,1.60.1.71619
+1294617,Theka's Last Breath,Curse,1.60.1.71619
+1294626,Theka's Last Breath,Curse,1.60.1.71619
+1294645,Blood Sacrifice,Magic,1.60.1.71619
+1295704,Mark of Doom,Curse,1.60.1.71619
+1295744,Rot,Disease,1.60.1.71619
+1295767,Mark of Chaos,Magic,1.60.1.71619
+1296564,Lichbane,Magic,1.60.1.71619
+1296664,Irresistible Scent,Magic,1.60.1.71619
+1297068,Comprehension Failure,Magic,1.60.1.71619
+1297082,Eye of Influence,Magic,1.60.1.71619
+1299444,Electrocuted,Magic,1.60.1.71619
+1299893,Curse of Weakness,Curse,1.60.1.71619
+1300193,Frost Nova,Magic,1.60.1.71619
+1300241,Essence Chained,Magic,1.60.1.71619
+1300347,Poisoned Knife,Poison,1.60.1.71619
+1300425,Necrotic Poison,Poison,1.60.1.71619
+1300428,Veil of Shadow,Curse,1.60.1.71619
+1300429,Poison Charge,Poison,1.60.1.71619
+1300716,Frost Nova,Magic,1.60.1.71619
+1300754,Enthralled Sphere,Magic,1.60.1.71619
+1301017,Arcane Idiocy,Magic,1.60.1.71619
+1302039,Curse of Tongues,Curse,1.60.1.71619
+1302357,Magnetize,Magic,1.60.1.71619
+1302497,Corpse Explosion,Disease,1.60.1.71619
+1302715,Rebuked,Magic,1.60.1.71619
+1302717,Electrocute,Magic,1.60.1.71619
+1302767,Dark Plague,Disease,1.60.1.71619
+1302838,Maggot Slime,Disease,1.60.1.71619
+1303209,Plague Mind,Disease,1.60.1.71619
+1303308,Entangling Roots,Magic,1.60.1.71619
+1303309,Venom Spit,Poison,1.60.1.71619
+1303350,Slow,Magic,1.60.1.71619
+1303598,Mass Polymorph,Magic,1.60.1.71619
+1304401,Silence,Magic,1.60.1.71619
+1304473,Curse of Thorns,Curse,1.60.1.71619
+1305819,Curse of Twilight,Curse,1.60.1.71619
+1306224,Drowning Grasp,Magic,1.60.1.71619
+1306620,Frozen,Magic,1.60.1.71619
+1306983,Banshee Curse,Curse,1.60.1.71619
+1307520,Rootbinder's Will,Magic,1.60.1.71619
+1308668,Curse of Blood,Curse,1.60.1.71619
+1308704,Curse of the Eye,Curse,1.60.1.71619
+1308705,Curse of the Eye,Curse,1.60.1.71619
+1308856,Curse of Doom,Curse,1.60.1.71619
+1309315,Poison,Poison,1.60.1.71619
+1310087,Drain Life,Magic,1.60.1.71619
+1310285,Curse of the Satyr,Curse,1.60.1.71619
+1310354,Frost Nova,Magic,1.60.1.71619
+1310365,Poison Bolt Volley,Poison,1.60.1.71619
+1310910,Light's Vigil,Magic,1.60.1.71619
+1311594,Light's Vigil,Magic,1.60.1.71619
+1311599,Light's Vigil,Magic,1.60.1.71619
+1311676,Curse of the Elements,Curse,1.60.1.71619
+1311677,Curse of the Elements,Curse,1.60.1.71619
+1311680,Curse of the Elements,Curse,1.60.1.71619
+1312052,Infernal Lasso,Magic,1.60.1.71619
+1312869,Leech Poison,Poison,1.60.1.71619
+1313153,Curse of the Mountain,Curse,1.60.1.71619
+1313330,Arcane Bloom,Magic,1.60.1.71619
+1313471,Fear,Magic,1.60.1.71619
+1314888,Poison Sting,Poison,1.60.1.71619
+1315557,Charm,Magic,1.60.1.71619
+1315767,Howler's Cry,Magic,1.60.1.71619
+1315972,Slammed,Magic,1.60.1.71619
+1316474,Moonfire,Magic,1.60.1.71619
+1316480,Entangling Roots,Magic,1.60.1.71619
+1316489,Highland Venom,Disease,1.60.1.71619
+1316709,Death Mark,Curse,1.60.1.71619
+1317288,Tidal Charm,Magic,1.60.1.71619
+1317450,Slammed,Magic,1.60.1.71619
+1317472,Slammed,Magic,1.60.1.71619
+1317583,Poison,Poison,1.60.1.71619
+1319259,Crusader Strike,Magic,1.60.1.71619
+1319539,Tomb Weed,Disease,1.60.1.71619
+1320095,Entangling Roots,Magic,1.60.1.71619
+1321914,Banshee Curse,Curse,1.60.1.71619
+1322001,Flame Buffet,Magic,1.60.1.71619
+1323656,Poisoned Shot,Poison,1.60.1.71619
+1323802,Fear,Magic,1.60.1.71619
+1324306,Arcane Jaunt,Magic,1.60.1.71619
+1325756,Death Mark,Curse,1.60.1.71619
+1325757,Death Mark,Curse,1.60.1.71619
+1325758,Death Mark,Curse,1.60.1.71619
+1326114,Sleep,Magic,1.60.1.71619
+1327082,You're Infected!,Disease,1.60.1.71619
+1327245,Warstomp,Magic,1.60.1.71619
+1331324,Mark of Flames,Magic,1.60.1.71619
+1334570,Ghoul Plague,Disease,1.60.1.71619
+1334709,Explosive Trap,Magic,1.60.1.71619
+1334724,Explosive Trap,Magic,1.60.1.71619
+1334727,Explosive Trap,Magic,1.60.1.71619
+1336299,Poison Charge,Poison,1.60.1.71619
+1337371,Poison Bolt,Poison,1.60.1.71619

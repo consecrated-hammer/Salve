@@ -96,6 +96,9 @@ local function buildReport()
         lines[#lines + 1] = "Last cooldown failure: "
             .. tostring(ns.Binding.lastCooldownFailure)
     end
+    if ns.Binding.clickCueFailure then
+        lines[#lines + 1] = "Click hint failure: " .. tostring(ns.Binding.clickCueFailure)
+    end
     if ns.Sound.lastFailure then
         lines[#lines + 1] = "Last sound failure: " .. tostring(ns.Sound.lastFailure)
     end

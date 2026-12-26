@@ -7,7 +7,11 @@ local addonName, ns = ...
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
     { version = "1.17.0", date = "2026-12-26", items = {
-        { title = "Inside voice", text = "Dispel volume under Alerts turns the dispel sound down in 10% steps, without touching the rest of your game.", page = "Alerts" },
+        { title = "Inside voice", text = "Dispel volume under Alerts turns the dispel sound down in 10% steps, without touching the rest of your game. Quieter in groups can lower it further in parties and raids.", page = "Alerts" },
+        { title = "Which button was it again?", text = "Show click hint puts a small L or R on a lit cell, so you know which click cures it.", page = "Salve", tab = "Cells" },
+        { title = "A longer guest list", text = "Dispel sounds cover about 1,070 more debuffs, taken from the game's own data.", client = "forever", page = "Alerts" },
+        { title = "Once is enough", text = "The same debuff on the same player waits 2 seconds before it sounds again. Repeat delay changes that.", kind = "improved", page = "Alerts" },
+        { title = "Test means test", text = "Clicking near a Test button no longer flips the setting behind it.", kind = "fix", page = "Alerts" },
     } },
     { version = "1.16.4", date = "2026-12-25", items = {
         { title = "No more blocked actions", text = "The self-dispel message watches your own debuffs instead of asking for the combat log, which WoW doesn't let addons have. If WoW hides a debuff in combat, your dispel sound still covers you.", kind = "fix", page = "Alerts" },

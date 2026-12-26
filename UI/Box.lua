@@ -495,6 +495,7 @@ function Box.CreatePreview(parent)
     box.previewAuraLayer:EnableMouse(false)
     box.previewDispelIcon = box.previewAuraLayer:CreateTexture(nil, "OVERLAY")
     box.previewDispelIcon:Hide()
+    box.previewClickCue = box.previewAuraLayer:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 
     box.previewStack = box.textLayer:CreateFontString(nil, "OVERLAY",
         "NumberFontNormalSmall")
@@ -557,6 +558,7 @@ function Box.MovementBadgePosition()
         [db.dispelTypeIconPosition or "BOTTOMLEFT"] = true,
         [db.lockoutIconPosition or "TOPLEFT"] = true,
     }
+    if db.showClickCue then taken[db.clickCuePosition or "TOPRIGHT"] = true end
     for _, corner in ipairs({ "TOPRIGHT", "TOPLEFT", "BOTTOMRIGHT", "BOTTOMLEFT" }) do
         if not taken[corner] then return corner end
     end

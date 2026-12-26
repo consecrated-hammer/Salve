@@ -59,6 +59,10 @@ function Mouseover:Spells()
     local primary = ns.spellName
     local secondary = ns.secondaryName
     if secondary == primary then secondary = nil end
+    if ns.MacroSpellName then
+        primary = ns.MacroSpellName(ns.spellID, primary)
+        secondary = ns.MacroSpellName(ns.secondaryID, secondary)
+    end
     return primary, secondary
 end
 
@@ -77,6 +81,17 @@ function Mouseover:Update()
     end
     self.texts = texts
     return true
+end
+
+-- The rank text of a spell has loaded. In combat the macros stay as they are
+-- until it ends.
+function Mouseover:SpellTextLoaded(spellID)
+    if spellID ~= ns.spellID and spellID ~= ns.secondaryID then return end
+    self.pending = not self:Update()
+end
+
+function Mouseover:FlushPending()
+    if self.pending then self.pending = not self:Update() end
 end
 
 function Mouseover:BoundKey(role)

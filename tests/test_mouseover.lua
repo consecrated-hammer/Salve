@@ -59,4 +59,37 @@ for _, forever in ipairs({ false, true }) do
     equal(M:BoundKey("BOTH"), nil, "retired command lookup harmless")
     equal(#M:DiagnosticLines(), 2, "diagnostics only describe individual dispels")
 end
+
+-- Ranked Forever spells are named with their rank once the client has it.
+do
+    ns.isCamelot, ns.db.mouseoverFallback = true, "NONE"
+    ns.DISPEL_TYPES = { "Magic", "Curse", "Disease", "Poison" }
+    -- Loading Dispel.lua clears the detected spells, so set them after it.
+    assert(loadfile("Features/Dispel.lua"))("Salve", ns)
+    ns.spellID, ns.spellName, ns.secondaryID, ns.secondaryName = 988, "Magiebannung", nil, nil
+    ns.knownDispels = { { id = 988, name = "Magiebannung", cures = { Magic = true }, aliases = { 527, 988 } } }
+    local subtext, requested = "", nil
+    C_Spell = {
+        GetSpellSubtext = function(id) return id == 988 and subtext or "" end,
+        RequestLoadSpellData = function(id) requested = id end,
+    }
+    M:Update()
+    equal(primary:GetAttribute("macrotext"), "/cast [@mouseover,help,nodead] Magiebannung", "bare name until the rank loads")
+    equal(requested, 988, "the rank text is asked for")
+    subtext = "Rang 2"
+    M:SpellTextLoaded(12345)
+    equal(primary:GetAttribute("macrotext"), "/cast [@mouseover,help,nodead] Magiebannung", "another spell's text changes nothing")
+    locked = true
+    InCombatLockdown = function() return locked end
+    M:SpellTextLoaded(988)
+    equal(primary:GetAttribute("macrotext"), "/cast [@mouseover,help,nodead] Magiebannung", "never rewritten in combat")
+    locked = false
+    M:FlushPending()
+    equal(primary:GetAttribute("macrotext"), "/cast [@mouseover,help,nodead] Magiebannung(Rang 2)", "then the exact rank")
+    equal(ns.CastByID(988), 988, "cells cast a ranked spell by ID")
+    ns.isCamelot = false
+    equal(ns.CastByID(988), nil, "Retail keeps casting by name")
+    M:Update()
+    equal(primary:GetAttribute("macrotext"), "/cast [@mouseover,help,nodead] Magiebannung", "and its macros keep the name")
+end
 print("mouseover tests passed")

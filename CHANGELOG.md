@@ -9,7 +9,20 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **Inside voice.** **Alerts > Dispel volume** turns the dispel sound down in 10% steps, without touching the rest of your game. It starts at 100%, so nothing changes until you move it.
+- **Inside voice.** **Alerts > Dispel volume** turns the dispel sound down in 10% steps, without touching the rest of your game. It starts at 100%, so nothing changes until you move it. It has its own **Test** button.
+- **Library voice.** **Alerts > Quieter in groups** uses a lower volume in parties and raids. Off by default. A single alert is quieter too.
+- **Which button was it again?** **Panel > Cells > Show click hint** puts a small L or R on a lit cell, so you know which click cures it. Off by default, with its own size and position.
+- **A longer guest list.** On WoW Forever, dispel sounds now cover about 1,070 more debuffs, taken from the game's own data. Most haven't been met in play yet.
+- **More addons** in settings lists the rest of the family, and Salve can mention when a newer version is out.
+
+### Changed
+
+- **Once is enough.** The same debuff on the same player waits 2 seconds before it can sound again. Change it with **Alerts > Repeat delay**, or set it to 0 for every single one.
+
+### Fixed
+
+- **Test means test.** Clicking just above or below a **Test** button no longer flips the setting behind it.
+- **Rank and file.** On WoW Forever, spells with ranks are cast by their exact rank. This should help Dispel Magic on clients that aren't in English.
 
 ## [1.16.4] - 2026-12-25
 

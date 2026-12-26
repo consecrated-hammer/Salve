@@ -51,6 +51,10 @@ ns.defaults = {
     showDispelTypeIcon = true,
     dispelTypeIconSize = 20,
     dispelTypeIconPosition = "BOTTOMLEFT",
+    -- Which mouse button cures the debuff on a lit cell: L, R, sL, cR...
+    showClickCue = false,
+    clickCuePosition = "TOPRIGHT",
+    clickCueSize = 14,
     -- A role or raid-marker icon in one corner. OFF | ROLE | MARKER | BOTH,
     -- where BOTH is the marker when there is one and the role otherwise.
     -- EDGE straddles the top or bottom border so it covers less of the cell.
@@ -181,6 +185,10 @@ ns.defaults = {
     soundFile     = nil,
     -- Percent, in steps of 10. Each step is a file in Media.
     dispelVolume  = 100,
+    quieterInGroups = false,
+    groupVolume   = 50,
+    -- Seconds before the same debuff on the same player can sound again.
+    dispelRepeatDelay = 2,
 
     -- Compatibility state for older code and diagnostics. Aura learning is a
     -- core feature now and is normalized on at every load rather than exposed
@@ -257,10 +265,10 @@ local function normalizePreferences(db)
         resetIfWrongType(db, key, "table")
     end
     for _, key in ipairs({ "showNames", "showBorders", "showTooltip", "tooltipUnitInfo", "tooltipActions",
-        "tooltipSpellDescriptions", "tooltipDebuff", "showDispelTypeIcon", "showStacks", "useClassColours",
+        "tooltipSpellDescriptions", "tooltipDebuff", "showDispelTypeIcon", "showClickCue", "showStacks", "useClassColours",
         "showWhenClean", "hideIdleCells", "showHandle", "bindingsCustom", "clickAuditEnabled", "unitSecrecyLog", "extraCellSkipGroup",
         "showOwnPet", "showPartyPets",
-        "soundEnabled", "dispelSoundEnabled", "learnedDispelSounds", "movementSoundEnabled", "movementTextNotification",
+        "soundEnabled", "dispelSoundEnabled", "learnedDispelSounds", "quieterInGroups", "movementSoundEnabled", "movementTextNotification",
         "movementAlertsEnabled", "inferredSlowAlertsEnabled",
         "selfDispelNotification", "sortReverse", "cooldownBar", "cooldownBarShowReady",
         "cooldownBarMatchPanel", "lockoutIcons", "hideOnFlights" }) do
@@ -277,6 +285,7 @@ local function normalizePreferences(db)
     numberInRange(db, "nameFontSize", 6, 48, true)
     numberInRange(db, "cooldownFontSize", 6, 48, true)
     numberInRange(db, "dispelTypeIconSize", 8, 64, true)
+    numberInRange(db, "clickCueSize", 8, 32, true)
     numberInRange(db, "movementChatWindow", 0, 20, true)
     numberInRange(db, "cooldownIconSize", 8, 64, true)
     numberInRange(db, "lockoutIconSize", 8, 48, true)
@@ -323,6 +332,10 @@ local function normalizePreferences(db)
     enumOrDefault(db, "nameJustifyV", { TOP = true, MIDDLE = true, BOTTOM = true })
     enumOrDefault(db, "cooldownJustifyH", { LEFT = true, CENTER = true, RIGHT = true })
     enumOrDefault(db, "cooldownJustifyV", { TOP = true, MIDDLE = true, BOTTOM = true })
+    enumOrDefault(db, "clickCuePosition", {
+        TOPLEFT = true, TOPRIGHT = true, BOTTOMLEFT = true,
+        BOTTOMRIGHT = true, CENTER = true,
+    })
     enumOrDefault(db, "dispelTypeIconPosition", {
         TOPLEFT = true, TOPRIGHT = true, BOTTOMLEFT = true, BOTTOMRIGHT = true, CENTER = true,
     })
@@ -336,6 +349,8 @@ local function normalizePreferences(db)
     })
     enumOrDefault(db, "handleRightClick", { SETTINGS = true, PROFILES = true })
     numberInRange(db, "dispelVolume", 10, 100, true)
+    numberInRange(db, "groupVolume", 10, 100, true)
+    numberInRange(db, "dispelRepeatDelay", 0, 5, true)
     if db.soundFile ~= nil and type(db.soundFile) ~= "string" and type(db.soundFile) ~= "number" then
         db.soundFile = ns.defaults.soundFile
     end
@@ -579,6 +594,7 @@ local GEOMETRY = {
     bindings = true, escapes = true,
     showDispelTypeIcon = true,
     dispelTypeIconSize = true, dispelTypeIconPosition = true,
+    showClickCue = true, clickCuePosition = true, clickCueSize = true,
     -- ☠ visibilityMode belongs here even though it changes no geometry: the
     --   state driver is only (re)registered from Panel:Rebuild, so treating it
     --   as a restyle left the old driver installed. Choosing Never did nothing
@@ -634,7 +650,8 @@ function ns.Set(key, value)
 
     if key == "soundEnabled" or key == "dispelSoundEnabled" or key == "learnedDispelSounds"
         or key == "movementSoundEnabled" or key == "soundChannel" or key == "soundFile"
-        or key == "dispelVolume" then
+        or key == "dispelVolume" or key == "quieterInGroups" or key == "groupVolume"
+        or key == "dispelRepeatDelay" then
         if ns.Sound then ns.Sound:OnSettingChanged(key) end
         return
     end

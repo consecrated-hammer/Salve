@@ -135,15 +135,44 @@ HC.Settings:NewPage({
 
         return y
     end, function() return soundEnabled("dispelSoundEnabled") or (movementEnabled() and soundEnabled("movementSoundEnabled")) end, dispel)
+    local function dispelSounds() return soundEnabled("dispelSoundEnabled") end
+    local function percent(value) return string.format("%d%%", value) end
     section(nil, function(frame, y)
-        _, y = O.Slider(frame, "Dispel volume",
+        local row
+        row, y = O.Slider(frame, "Dispel volume",
             "Loudness of the dispel alert. 100% is the original. Changes made in combat apply when it ends.", y,
             10, 100, 10,
             function() return db.dispelVolume end,
-            function(value) ns.Set("dispelVolume", value) end,
-            function(value) return string.format("%d%%", value) end)
+            function(value) ns.Set("dispelVolume", value) end, percent)
+        O.CellAction(row, "Test", 52, "Play the dispel alert at this volume.")
+            :SetScript("OnClick", function() ns.Sound:Test() end)
         return y
-    end, function() return soundEnabled("dispelSoundEnabled") end, dispel)
+    end, dispelSounds, dispel, 1)
+    local quieter = section(nil, function(frame, y)
+        local row
+        _, y = O.Slider(frame, "Repeat delay",
+            "Shortest gap before the same debuff on the same player can sound again. 0 turns it off. Different debuffs and players still sound.", y,
+            0, 5, 1,
+            function() return db.dispelRepeatDelay end,
+            function(value) ns.Set("dispelRepeatDelay", value) end,
+            function(value) return value == 0 and "Off" or string.format("%d sec", value) end)
+        row, y = O.Check(frame, "Quieter in groups",
+            "Use a lower volume in parties and raids, where several alerts can sound at once. A single alert is quieter too.", y,
+            function() return db.quieterInGroups end,
+            function(value) ns.Set("quieterInGroups", value) end)
+        return y, row
+    end, dispelSounds, dispel)
+    section(nil, function(frame, y)
+        local row
+        row, y = O.Slider(frame, "Group volume",
+            "Loudness of the dispel alert in parties and raids. Never louder than Dispel volume.", y,
+            10, 100, 10,
+            function() return db.groupVolume end,
+            function(value) ns.Set("groupVolume", value) end, percent)
+        O.CellAction(row, "Test", 52, "Play the dispel alert at group volume.")
+            :SetScript("OnClick", function() ns.Sound:Test(false, true) end)
+        return y
+    end, function() return dispelSounds() and db.quieterInGroups == true end, quieter, 1)
     section("Chat messages", function(frame, y)
         _, y = O.Check(frame, "Announce new learning zone",
             "Print when learning moves to another zone or instance. Turning this off keeps learning active.", y,
@@ -158,7 +187,8 @@ HC.Settings:NewPage({
     section(nil, function(frame, y)
         _, y = O.PageReset(frame, y, function()
             for _, key in ipairs({ "soundEnabled", "dispelSoundEnabled", "learnedDispelSounds", "selfDispelNotification", "learningScopeMessages",
-                "learningDiscoveryMessages", "soundChannel", "soundFile", "dispelVolume", "movementAlertsEnabled", "inferredSlowAlertsEnabled",
+                "learningDiscoveryMessages", "soundChannel", "soundFile", "dispelVolume", "dispelRepeatDelay",
+                "quieterInGroups", "groupVolume", "movementAlertsEnabled", "inferredSlowAlertsEnabled",
                 "movementSoundEnabled", "movementTextNotification", "movementTextOutput", "movementChatWindow", "movementTextX", "movementTextY" }) do
                 ns.Set(key, ns.defaults[key])
             end

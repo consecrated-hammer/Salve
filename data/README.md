@@ -19,6 +19,18 @@ The `global_sounds` scope uses the observed spell IDs and cure schools anywhere
 on Forever. It supplies sound registrations only. Local records still control
 catalogue-based cell overlays and self-dispel prompts.
 
+`forever_game_data.csv` widens that sound list with debuffs taken from the
+Forever client's spell data. Nobody has confirmed them in play, so they are
+kept apart from the reviewed records and only ever make a sound. The generator
+skips IDs already in `global_sounds` and fails if a reviewed cure school
+disagrees. `tools/import_forever_sounds.py` holds the selection rules. For a new
+Forever build, download `SpellName`, `SpellCategories`, `SpellEffect`,
+`SpellMisc`, `SpellDuration`, `SkillLineAbility` and `ItemEffect`, then run:
+
+```sh
+python3 tools/import_forever_sounds.py --db2-dir /path/to/csvs --build 1.60.1.71619
+```
+
 For Midnight Season 2 Mythic+, the catalogue also uses the dispel-school spell
 metadata in Mythic Dungeon Tools commit `4b8b0b7`. This covers trash and other
 enemy spells omitted by the Encounter Journal. Those IDs were checked against

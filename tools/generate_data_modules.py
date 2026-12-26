@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULES_PATH = ROOT / "data" / "modules.json"
 DEBUFFS_PATH = ROOT / "data" / "debuffs.csv"
 MOVEMENT_PATH = ROOT / "data" / "movement.csv"
+GAME_DATA_PATH = ROOT / "data" / "forever_game_data.csv"
 VALID_DISPELS = {"Magic", "Curse", "Disease", "Poison"}
 FOLDER_RE = re.compile(r"^Salve_Data_[A-Za-z0-9_]+$")
 DISPEL_SCOPES = (("instance", "instances"), ("map", "maps"), ("global", "global_sounds"))
@@ -142,8 +143,43 @@ def load_sources() -> tuple[dict, dict[str, list[dict]], dict[str, list[dict]], 
     return config, records, movement, modules
 
 
+def load_game_data(modules: dict[str, dict], records: dict[str, list[dict]]) -> dict[str, list[int]]:
+    """Dispel type -> Forever spell IDs known from client data, not from play.
+
+    IDs already in the Forever-wide reviewed list are left out. A reviewed
+    school that disagrees with the client data is an error, not a choice.
+    """
+    reviewed, forever_wide = {}, set()
+    for folder, module in modules.items():
+        if module.get("forever_only", False):
+            for row in records.get(folder, []):
+                reviewed[row["spell_id"]] = row["dispel_type"]
+                if row["instance_id"] == 0 and row["verified"] == "true":
+                    forever_wide.add(row["spell_id"])
+
+    result: dict[str, list[int]] = defaultdict(list)
+    seen: set[int] = set()
+    with GAME_DATA_PATH.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        if set(reader.fieldnames or []) != {"spell_id", "spell_name", "dispel_type", "source_build"}:
+            raise ValueError("forever_game_data.csv headers do not match the required schema")
+        for line_number, row in enumerate(reader, start=2):
+            where = f"forever_game_data.csv line {line_number}"
+            spell_id, school = int(row["spell_id"]), row["dispel_type"]
+            if spell_id <= 0 or school not in VALID_DISPELS or spell_id in seen:
+                raise ValueError(f"{where}: invalid or duplicate spell ID, or invalid dispel type")
+            if not row["spell_name"] or not row["source_build"]:
+                raise ValueError(f"{where}: name and source build are required")
+            if reviewed.get(spell_id, school) != school:
+                raise ValueError(f"{where}: spell {spell_id} was reviewed as {reviewed[spell_id]}")
+            seen.add(spell_id)
+            if spell_id not in forever_wide:
+                result[school].append(spell_id)
+    return {school: sorted(ids) for school, ids in sorted(result.items())}
+
+
 def render_data(modules: dict[str, dict], records: dict[str, list[dict]],
-                movement: dict[str, list[dict]]) -> str:
+                movement: dict[str, list[dict]], game_data: dict[str, list[int]] | None = None) -> str:
     """Render one table, retaining only the highest-priority source per scope."""
     selected: dict[tuple[bool, str], tuple[dict, dict, list[dict]]] = {}
     for folder, module in modules.items():
@@ -217,7 +253,19 @@ def render_data(modules: dict[str, dict], records: dict[str, list[dict]],
                     "            },",
                 ]
             )
-        lines.extend(["        },", "    }" if forever_only else "    },"])
+        lines.append("        },")
+        if scope_key == "global:0" and game_data:
+            lines.append("        -- From client data, not seen in play. Sounds only.")
+            lines.append("        gameData = {")
+            for school, ids in game_data.items():
+                lines.append(f"            {school} = {{")
+                lines.extend(
+                    f"                {', '.join(map(str, ids[start:start + 12]))},"
+                    for start in range(0, len(ids), 12)
+                )
+                lines.append("            },")
+            lines.append("        },")
+        lines.append("    }" if forever_only else "    },")
     lines.extend(["end" if rendering_forever else "}", "", 'Salve.Sound:RegisterData("Salve", scopes)', ""])
     return "\n".join(lines)
 
@@ -229,13 +277,14 @@ def main() -> int:
 
     try:
         config, records, movement, modules = load_sources()
+        game_data = load_game_data(modules, records)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"data validation failed: {exc}", file=sys.stderr)
         return 1
 
     changed = []
     path = ROOT / "Catalog" / "Curated.lua"
-    expected = render_data(modules, records, movement)
+    expected = render_data(modules, records, movement, game_data)
     current = path.read_text(encoding="utf-8") if path.exists() else None
     if current != expected:
         changed.append(path.relative_to(ROOT))
@@ -248,7 +297,7 @@ def main() -> int:
             print(f"generated file is stale: {path}", file=sys.stderr)
         return 1
     if not args.check:
-        print(f"generated one built-in catalogue from {len(modules)} seasons, {sum(map(len, records.values()))} dispel and {sum(map(len, movement.values()))} movement records")
+        print(f"generated one built-in catalogue from {len(modules)} seasons, {sum(map(len, records.values()))} dispel and {sum(map(len, movement.values()))} movement records, plus {sum(map(len, game_data.values()))} Forever sound IDs")
     return 0
 
 

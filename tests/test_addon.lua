@@ -112,7 +112,7 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     local names = {}
     for _, spec in ipairs(HC.Settings.order) do names[#names + 1] = spec.name end
     equal(table.concat(names, ","),
-        "Salve,Key Bindings,Cooldowns,Alerts,Tooltips,Position,Visibility,Profiles,Learned Spells,What's new,Commands,Troubleshooting,About",
+        "Salve,Key Bindings,Cooldowns,Alerts,Tooltips,Position,Visibility,Profiles,Learned Spells,What's new,Commands,Troubleshooting,About,More addons",
         toc .. ": rail order")
     local failures = {}
     for name, err in pairs(HC.Settings.errors) do failures[#failures + 1] = name .. ": " .. err end
@@ -440,6 +440,10 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     C_Texture = { GetAtlasInfo = function() return nil end }
     ns.Set("dispelTypeIconSize", 37)
     ns.Set("dispelTypeIconPosition", "TOPRIGHT")
+    equal(ns.db.showClickCue, false, toc .. ": click hints start off")
+    local realCueLetters = ns.Bindings.CueLetters
+    ns.Bindings.CueLetters = function() return { Magic = "L", Curse = "R", Disease = "", Poison = "L" } end
+    ns.Set("showClickCue", true)
     ns.Preview:Start()
     ns.Preview:RefreshSettingsPreview()
     for _, sample in ipairs({ ns.Preview.boxes[1], ns.Preview.settingsPreview.boxes[1] }) do
@@ -448,7 +452,16 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
         equal(sample.previewDispelIcon:GetPoint(), "TOPRIGHT", toc .. ": preview uses icon position")
         equal(sample.previewDispelIcon.texture, 134400, toc .. ": missing atlas uses visible fallback")
         equal(sample.previewStack.text, "2", toc .. ": solo preview displays stacks")
+        equal(sample.previewClickCue.text, "L", toc .. ": preview displays the click hint")
+        equal(sample.previewClickCue:GetPoint(), "TOPRIGHT", toc .. ": preview uses the hint position")
     end
+    ns.Set("showClickCue", false)
+    ns.Preview:Refresh()
+    ns.Preview:RefreshSettingsPreview()
+    for _, sample in ipairs({ ns.Preview.boxes[1], ns.Preview.settingsPreview.boxes[1] }) do
+        equal(sample.previewClickCue.text, "", toc .. ": preview hides a disabled click hint")
+    end
+    ns.Bindings.CueLetters = realCueLetters
     C_Texture = { GetAtlasInfo = function() return {} end }
     for _, sample in ipairs({ ns.Preview.boxes[1], ns.Preview.settingsPreview.boxes[1] }) do
         sample.previewDispelIcon.SetAtlas = function(self, atlas) self.testAtlas = atlas end
@@ -460,6 +473,12 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     end
     C_Texture = previousTextureAPI
     HC.Settings:Show("Salve", "Cells")
+    equal(wow.Visible(wow.FindText("Click hint size")), false, toc .. ": hint details start hidden")
+    clickText("Show click hint")
+    equal(ns.db.showClickCue, true, toc .. ": the hint has a switch")
+    equal(wow.Visible(wow.FindText("Click hint size")), true, toc .. ": and details once on")
+    equal(wow.Visible(wow.FindText("Click hint position")), true, toc .. ": including its position")
+    clickText("Show click hint")
     clickText("Show dispel-type icon")
     equal(wow.Visible(wow.FindText("Dispel icon size")), false, toc .. ": icon details collapse")
     ns.Set("showStacks", false)
@@ -492,7 +511,7 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
 
     -- Sweeps live with cooldowns; automatic movement cues live on Alerts.
     HC.Settings:Show("Cooldowns", "On cells")
-    assert(wow.FindText("MOVEMENT SWEEPS"), toc .. ": sweep settings live on Cooldowns")
+    assert(wow.FindText("Movement sweeps"), toc .. ": sweep settings live on Cooldowns")
     assert(wow.FindText("No movement spells bound yet.") or wow.FindText("Show sweep"),
         toc .. ": the sweep section lists bound movement spells or says none")
     HC.Settings:Show("Alerts")

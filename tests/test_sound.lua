@@ -74,6 +74,15 @@ C_Timer = {
 }
 
 local added, removed, nextHandle = {}, {}, 0
+-- What the client holds right now: handle -> registration.
+local live = {}
+local function liveCount(spellID)
+    local count = 0
+    for _, info in pairs(live) do
+        if not spellID or info.spellID == spellID then count = count + 1 end
+    end
+    return count
+end
 C_UnitAuras = {
     AddAuraSound = function(_, info)
         nextHandle = nextHandle + 1
@@ -82,13 +91,37 @@ C_UnitAuras = {
             spellID = info.spellID,
             soundFileID = info.soundFileID,
             soundFileName = info.soundFileName,
+            channel = info.outputChannel,
+            throttle = info.throttleSeconds,
         }
+        for _, held in pairs(live) do
+            if held.unit == info.unitToken and held.spellID == info.spellID then
+                error("registered twice: " .. info.spellID .. " on " .. info.unitToken)
+            end
+        end
+        live[nextHandle] = added[#added]
         return nextHandle
     end,
     RemoveAuraSound = function(handle)
         removed[#removed + 1] = handle
+        assert(live[handle], "removed a handle the client does not hold")
+        live[handle] = nil
     end,
 }
+
+-- Long lists carry on over later frames.
+local function runTimers()
+    while refreshTimer do
+        local step = refreshTimer
+        refreshTimer = nil
+        step()
+    end
+end
+local function finishRefresh()
+    refreshTimer = nil
+    ns.Sound:RequestRefresh()
+    runTimers()
+end
 
 assert(loadfile("Features/Pets.lua"))("Salve", ns)
 local chunk = assert(loadfile("Features/Sound.lua"))
@@ -192,7 +225,11 @@ equal(ns.Sound.lastFailure, nil, "successful refresh clears stale failure")
 
 local addedBeforeEncounter = #added
 local removedBeforeEncounter = #removed
+ns.Sound:RequestRefresh()
+equal(#added, addedBeforeEncounter, "a refresh with nothing new registers nothing")
+equal(#removed, removedBeforeEncounter, "a refresh with nothing new removes nothing")
 encounterActive = true
+ns.db.soundChannel = "SFX"
 ns.Sound:RequestRefresh()
 equal(#added, addedBeforeEncounter,
     "active encounter defers new aura-sound registrations")
@@ -200,8 +237,10 @@ equal(#removed, removedBeforeEncounter,
     "active encounter preserves working aura-sound registrations")
 encounterActive = false
 ns.Sound:FlushPending()
-equal(#removed > removedBeforeEncounter, true,
-    "queued sound refresh runs once the encounter ends")
+equal(#removed, removedBeforeEncounter + 5, "queued sound refresh runs once the encounter ends")
+equal(added[#added].channel, "SFX", "the deferred refresh applies the new channel")
+ns.db.soundChannel = "Master"
+ns.Sound:RequestRefresh()
 equal(ns.Sound.lastFailure, nil,
     "deferred sound refresh does not report a transient rejection")
 
@@ -234,6 +273,68 @@ do
     ns.Sound:PlayMovementWarning()
     equal(playedSound[#playedSound].file, 3151600, "dispel volume leaves the movement sound alone")
     ns.db.dispelVolume = 100
+end
+
+-- A roster change only touches the tokens that came or went.
+do
+    ns.Sound:RequestRefresh()
+    local addedBefore, removedBefore = #added, #removed
+    GetNumGroupMembers = function() return 6 end
+    ns.Sound:OnRosterChanged()
+    equal(#added - addedBefore, 1, "a new raid member adds one registration")
+    equal(added[#added].unit, "raid6", "for that member only")
+    equal(#removed, removedBefore, "and leaves the others alone")
+    GetNumGroupMembers = function() return 5 end
+    ns.Sound:OnRosterChanged()
+    equal(#removed - removedBefore, 1, "someone leaving removes only theirs")
+    equal(ns.Sound.registered, 5, "the rest stay registered")
+    equal(liveCount(), 5, "the client agrees")
+end
+
+-- Repeat delay.
+do
+    ns.db.dispelRepeatDelay = 2
+    ns.Sound:RequestRefresh()
+    equal(added[#added].throttle, 2, "the repeat delay reaches the client")
+    ns.db.dispelRepeatDelay = 9
+    ns.Sound:RequestRefresh()
+    equal(added[#added].throttle, 5, "never past the client's 5 second limit")
+    ns.db.dispelRepeatDelay = 0
+    ns.Sound:RequestRefresh()
+    equal(added[#added].throttle, nil, "0 leaves the throttle out")
+    equal(liveCount(), 5, "changing it never doubles an alert")
+end
+
+-- Quieter in groups.
+do
+    local function file() return added[#added].soundFileName:match("([^\\]+)$") end
+    ns.db.quieterInGroups, ns.db.groupVolume, ns.db.dispelVolume = true, 40, 80
+    ns.Sound:OnSettingChanged("quieterInGroups")
+    equal(file(), "DispelAlert-40.ogg", "a raid uses the group volume")
+    ns.db.dispelVolume = 20
+    ns.Sound:RequestRefresh()
+    equal(file(), "DispelAlert-20.ogg", "group volume never makes it louder")
+    ns.db.dispelVolume = 80
+    local wasRaid, wasGroup = IsInRaid, IsInGroup
+    IsInRaid, IsInGroup = function() return false end, function() return false end
+    ns.Sound:OnRosterChanged()
+    equal(file(), "DispelAlert-80.ogg", "leaving the group restores the full volume")
+    equal(liveCount(), 1, "solo keeps one registration")
+    IsInGroup = function() return true end
+    ns.Sound:OnRosterChanged()
+    equal(file(), "DispelAlert-40.ogg", "a party counts as a group")
+    for _, info in pairs(live) do
+        equal(info.soundFileName:match("([^\\]+)$"), "DispelAlert-40.ogg", "for everyone in it")
+    end
+    ns.Sound:Test(true)
+    equal(playedSound[#playedSound].file:match("([^\\]+)$"), "DispelAlert-80.ogg",
+        "Test beside Dispel volume plays that volume, even in a group")
+    ns.Sound:Test(true, true)
+    equal(playedSound[#playedSound].file:match("([^\\]+)$"), "DispelAlert-40.ogg",
+        "Test beside Group volume plays the group volume")
+    IsInRaid, IsInGroup = wasRaid, wasGroup
+    ns.db.quieterInGroups, ns.db.dispelVolume = false, 100
+    ns.Sound:OnRosterChanged()
 end
 
 ns.Sound:OnSettingChanged("soundChannel")
@@ -378,11 +479,38 @@ assert(loadfile("Catalog/Curated.lua"))()
 ns.db.learnedDispelSounds = false
 ns.Sound.activeScopeKey = "map:1431"
 ns.knownDispels = { { cures = { Curse = true } } }
-equal(#ns.Sound:ActiveSoundRecords(), 11, "Forever gets one sound per matching curse ID with learned alerts off")
+local shipped = { Curse = 0, all = 0 }
+for _, record in ipairs(ns.Sound.sources.Salve["global:0"].debuffs) do
+    shipped.all = shipped.all + 1
+    shipped[record.dispelType] = (shipped[record.dispelType] or 0) + 1
+end
+equal(shipped.all > 1000, true, "Forever ships the wide sound list")
+equal(#ns.Sound:ActiveSoundRecords(), shipped.Curse,
+    "Forever gets one sound per matching curse ID with learned alerts off")
 equal(#ns.Sound:ActiveCuratedRecords(), 1, "only the scoped curse is available to the cell overlay")
+-- Clear out what loading the catalogue registered, then start from nothing.
+ns.db.dispelSoundEnabled = false
+finishRefresh()
+equal(liveCount(), 0, "switching off removes every frame's worth")
+ns.db.dispelSoundEnabled = true
 local beforeDuskwood = #added
+refreshTimer = nil
 ns.Sound:RequestRefresh()
-equal(#added - beforeDuskwood, 55, "built-in Forever curses register once per current raid unit")
+equal(#added - beforeDuskwood <= 400, true, "a long list is spread over several frames")
+equal(ns.Sound:KnownCurated("global:0", added[beforeDuskwood + 1].spellID), true, "reviewed IDs go first")
+assert(refreshTimer, "the rest is scheduled")
+encounterActive = true
+local partial = #added
+refreshTimer()
+equal(#added, partial, "a fight starting part-way stops the work")
+equal(liveCount(), ns.Sound.registered, "what is registered stays registered")
+encounterActive = false
+refreshTimer = nil
+ns.Sound:FlushPending()
+runTimers()
+equal(ns.Sound.registered, shipped.Curse * 5, "built-in Forever curses register once per current raid unit")
+equal(ns.Sound.registered, ns.Sound.expected, "nothing is left over")
+equal(#added - beforeDuskwood, shipped.Curse * 5, "resuming repeats nothing")
 local curseOfBlood = 0
 for i = beforeDuskwood + 1, #added do
     if added[i].spellID == 8282 then curseOfBlood = curseOfBlood + 1 end
@@ -394,18 +522,31 @@ ns.Sound.activeScopeKey = "map:1432"
 equal(#ns.Sound:ActiveCuratedRecords(), 0, "no disease cure means no Tetanus alert")
 ns.Sound.activeScopeKey = "instance:999999"
 local globalCurses = ns.Sound:ActiveSoundRecords()
-equal(#globalCurses, 11, "global curses are available in an unrelated instance")
-equal(globalCurses[1].spellID, 3105, "Curse of Stalvan does not require a known map")
+equal(#globalCurses, shipped.Curse, "global curses are available in an unrelated instance")
+local stalvan = 0
+for _, record in ipairs(globalCurses) do if record.spellID == 3105 then stalvan = stalvan + 1 end end
+equal(stalvan, 1, "Curse of Stalvan does not require a known map")
 equal(#ns.Sound:ActiveCuratedRecords(), 0, "global IDs do not enter the overlay catalogue")
 C_UnitAuras.GetAuraDataByIndex = function(_, index)
     if index == 1 then return { spellId = 3105, name = "Curse of Stalvan", dispelName = "Curse" } end
 end
 ns.Sound:Learn("raid1")
 equal(ns.learned.auras["instance:999999"], nil, "global built-in IDs are not learned again in another scope")
+local unconfirmed
+for _, record in ipairs(globalCurses) do
+    if record.gameData then unconfirmed = record.spellID break end
+end
+C_UnitAuras.GetAuraDataByIndex = function(_, index)
+    if index == 1 then return { spellId = unconfirmed, name = "Seen at last", dispelName = "Curse" } end
+end
+ns.Sound:Learn("raid1")
+equal(ns.learned.auras["instance:999999"].spells[unconfirmed].name, "Seen at last",
+    "meeting a game-data ID in play is still recorded")
+ns.learned.auras["instance:999999"] = nil
 ns.knownDispels = { { cures = { Curse = true, Poison = true, Disease = true, Magic = true } } }
-equal(#ns.Sound:ActiveSoundRecords(), 20, "all observed IDs are available with all cure schools")
+equal(#ns.Sound:ActiveSoundRecords(), shipped.all, "all observed IDs are available with all cure schools")
 ns.Sound.activeScopeKey = "world:0"
-equal(#ns.Sound:ActiveSoundRecords(), 20, "Forever-wide IDs do not need a resolved current map")
+equal(#ns.Sound:ActiveSoundRecords(), shipped.all, "Forever-wide IDs do not need a resolved current map")
 ns.isCamelot = false
 assert(loadfile("Catalog/Curated.lua"))()
 equal(ns.Sound.sources.Salve["map:1431"], nil, "Forever outdoor scopes are unavailable on Retail")
@@ -419,6 +560,7 @@ for scopeKey in pairs(ns.Sound.sources.Salve) do
     bundledRecords = bundledRecords + #records
     equal(#ns.Sound:ActiveSoundRecords(), #records, "the bundled catalogue remains a sound candidate")
     ns.Sound:RequestRefresh()
+    finishRefresh()
     equal(ns.Sound.registered, #records * 5, "native sounds registered for all five raid units")
 end
 equal(bundledRecords > 0, true, "actual bundled dispel sounds are not silently disabled")
@@ -522,16 +664,16 @@ IsInRaid = function() return raid end
 GetNumSubgroupMembers = function() return 4 end
 ns.db.showOwnPet, ns.db.showPartyPets = true, true
 local function roster()
-    local first = #added + 1
     ns.Sound:RequestRefresh()
     local units, seen = {}, {}
-    for index = first, #added do
-        local unit = added[index].unit
-        if not seen[unit] then
-            units[#units + 1] = unit
-            seen[unit] = true
-        end
+    for _, info in pairs(live) do seen[info.unit] = true end
+    for _, unit in ipairs({
+        "player", "raid1", "raid2", "raid3", "raid4", "raid5",
+        "party1", "party2", "party3", "party4", "pet", "partypet4",
+    }) do
+        if seen[unit] then units[#units + 1] = unit; seen[unit] = nil end
     end
+    equal(next(seen), nil, "no unexpected units")
     return table.concat(units, ",")
 end
 equal(roster(), "player,pet", "solo includes only own pet")

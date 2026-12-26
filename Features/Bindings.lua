@@ -409,6 +409,45 @@ function Bindings:Materialise()
     return copy
 end
 
+-- ── Click hints ────────────────────────────────────────────────────────────
+
+local CUE_BUTTON = { ["1"] = "L", ["2"] = "R", ["3"] = "M" }
+
+-- "SHIFT-BUTTON2" -> "sR"
+function Bindings:ShortLabel(key)
+    local mods, button = (key or ""):match("^(.-)BUTTON(%d+)$")
+    if not button then return nil end
+    return (mods:find("ALT") and "a" or "") .. (mods:find("CTRL") and "c" or "")
+        .. (mods:find("SHIFT") and "s" or "") .. (CUE_BUTTON[button] or button)
+end
+
+-- Dispel type -> the click that cures it, with "" where no click does. Several
+-- cures can share a type: primary first, then secondary, then any other, and
+-- the plainest chord for that spell. Personal cures only work on your own cell,
+-- so they never supply a letter.
+function Bindings:CueLetters()
+    local cures = {}
+    for _, spell in ipairs(ns.knownDispels or {}) do cures[spell.id] = spell.cures end
+    local letters, best = {}, {}
+    for _, dispelType in ipairs(ns.DISPEL_TYPES or {}) do letters[dispelType] = "" end
+    for _, entry in ipairs(self:List()) do
+        local spell, spellID, kind
+        if entry.action ~= "TARGET" and entry.action ~= "NONE" then
+            spell, spellID, kind = spellFor(entry)
+        end
+        local label = spell and kind == "DISPEL" and self:ShortLabel(entry.key)
+        if label then
+            local rank = (spellID == ns.spellID and 0 or spellID == ns.secondaryID and 100 or 200) + #label
+            for dispelType in pairs(cures[spellID] or {}) do
+                if letters[dispelType] and rank < (best[dispelType] or math.huge) then
+                    letters[dispelType], best[dispelType] = label, rank
+                end
+            end
+        end
+    end
+    return letters
+end
+
 -- ── Applying ───────────────────────────────────────────────────────────────
 
 function Bindings:Apply(box)
@@ -455,7 +494,8 @@ function Bindings:Apply(box)
                 local spell, spellID, kind = spellFor(entry)
                 if spell and (kind ~= "PERSONAL" or box.unit == "player") then
                     set(typeAttr, "spell")
-                    set(spellAttr, spell)
+                    -- A ranked spell goes in by ID; see ns.CastByID.
+                    set(spellAttr, ns.CastByID and ns.CastByID(spellID) or spell)
                     if kind == "PERSONAL" then set(prefix .. "unit" .. button, "player") end
                     box.clickAuditActions[entry.key] = {
                         kind = kind,

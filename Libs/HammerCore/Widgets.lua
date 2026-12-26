@@ -519,18 +519,37 @@ function UI.Check(panel, label, hint, y, get, set, width)
 end
 
 -- A small button inside a setting's cell, such as "Test" beside a sound
--- switch.  It sits left of the switch (or at the cell's right edge).
+-- switch or a volume slider.  It sits left of the control, or at the cell's
+-- right edge when there is none.
+--
+-- A switch toggles from anywhere in its cell, and the button is only about
+-- half the cell's height.  Its click area therefore reaches the cell's top and
+-- bottom and the control beside it, so a near miss presses the button instead
+-- of quietly turning the setting off.
 function UI.CellAction(row, text, width, hint)
-    local switch = row.hcCheckbox
-    local button = UI.Button(row, width or 52, 22)
-    if switch and switch.track then
-        button:SetPoint("RIGHT", switch.track, "LEFT", -14, 0)
-        switch.Text:SetPoint("RIGHT", button, "LEFT", -10, 0)
-        if button.SetFrameLevel and switch.GetFrameLevel then
-            button:SetFrameLevel((switch:GetFrameLevel() or 0) + 2)
-        end
+    local switch, slider = row.hcCheckbox, row.hcSlider
+    local track = switch and switch.track
+    local height = 22
+    local button = UI.Button(row, width or 52, height)
+    local left, right = 10, 14
+    if track then
+        button:SetPoint("RIGHT", track, "LEFT", -right, 0)
+        switch.Text:SetPoint("RIGHT", button, "LEFT", -left, 0)
+    elseif slider then
+        button:SetPoint("RIGHT", slider, "LEFT", -right, 0)
+        fitTitle(row, button)
     else
-        button:SetPoint("RIGHT", row, "RIGHT", -UI.CELL_INSET, 0)
+        right = UI.CELL_INSET
+        button:SetPoint("RIGHT", row, "RIGHT", -right, 0)
+        if switch then switch.Text:SetPoint("RIGHT", button, "LEFT", -left, 0) end
+    end
+    local over = switch or slider
+    if over and button.SetFrameLevel and over.GetFrameLevel then
+        button:SetFrameLevel((over:GetFrameLevel() or 0) + 2)
+    end
+    if switch and button.SetHitRectInsets then
+        local spare = math.max(0, ((row:GetHeight() or UI.CELL_H) - height) / 2)
+        button:SetHitRectInsets(-left, -right, -spare, -spare)
     end
     button:SetText(text)
     if hint then UI.AttachHint(button, text, hint) end
@@ -644,8 +663,20 @@ function UI.Slider(panel, label, hint, y, minV, maxV, step, get, set, fmt, width
     box:SetScript("OnEditFocusLost", function() finish(true) end)
     s:SetScript("OnMouseDown", function() finish(true); box:ClearFocus() end)
     UI.AttachHint(box, label, hint)
+    -- The wheel steps the value only while its number is being typed.
+    -- Otherwise it scrolls the page: a slider that always took the wheel
+    -- stopped the page scrolling once it passed under the pointer, and
+    -- changed its setting without the player meaning to.
     s:EnableMouseWheel(true)
     s:SetScript("OnMouseWheel", function(self, delta)
+        if not editing then
+            local scroller = self:GetParent()
+            while scroller and not (scroller.GetVerticalScroll and scroller:GetScript("OnMouseWheel")) do
+                scroller = scroller:GetParent()
+            end
+            if scroller then scroller:GetScript("OnMouseWheel")(scroller, delta) end
+            return
+        end
         finish(true); box:ClearFocus()
         local current = self:GetValue() or get()
         self:SetValue(math.max(minV, math.min(maxV, current + delta * step)))
@@ -1100,13 +1131,13 @@ end
 -- for icons that depend on what the player knows.
 function UI.Header(panel, text, y, icon)
     y = UI.Flush(panel, y)
-    if y < -16 then y = y - 10 end
-    local fs = UI.FontString(panel, "GameFontNormalSmall", "section")
-    fs:SetText(tostring(text or ""):upper())
+    if y < -16 then y = y - 16 end
+    local fs = T.Font(UI.FontString(panel, "GameFontHighlight", "accent"), 15)
+    fs:SetText(tostring(text or ""))
     if icon then
         local tex = panel:CreateTexture(nil, "ARTWORK")
         tex:SetSize(18, 18)
-        tex:SetPoint("TOPLEFT", UI.PAD + 2, y + 3)
+        tex:SetPoint("TOPLEFT", UI.PAD + 2, y + 2)
         if tex.SetTexCoord then tex:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
         fs.hcIcon = tex
         local function render()
@@ -1126,7 +1157,7 @@ function UI.Header(panel, text, y, icon)
         fs:SetPoint("TOPLEFT", UI.PAD + 2, y)
     end
     UI.RestartStripes(panel)
-    return fs, y - 22
+    return fs, y - 26
 end
 
 -- Small muted capitals above a list.

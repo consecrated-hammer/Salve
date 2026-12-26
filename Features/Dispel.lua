@@ -90,7 +90,7 @@ local SPELLS = {
 -- button that the current character cannot actually cast.
 --
 -- `ids` is an ascending rank family. The resolver selects the highest
--- positively known member, but secure buttons continue to receive its name.
+-- positively known member, and ns.CastByID hands that ID to the secure buttons.
 local CAMELOT_SPELLS = {
     PALADIN = {
         { id = 1152, Poison = true, Disease = true },                  -- Purify, level 8
@@ -193,9 +193,8 @@ local function entryIDs(entry)
     return entry.ids or { entry.id }
 end
 
--- Return the exact learned rank/action ID.  The secure button still receives
--- the spell name, which lets the client choose its current rank, while this
--- ID keeps diagnostics and cooldown matching honest on legacy spellbooks.
+-- Return the exact learned rank/action ID. It drives diagnostics and cooldown
+-- matching, and for ranked Forever spells the cast itself (ns.CastByID).
 local function availableID(entry, castable)
     if entry.available then return entry.available() and entry.id or nil end
     local found
@@ -370,6 +369,33 @@ function ns.UpdateDispelSpell()
 
     return ns.spellID ~= oldPrimary or ns.secondaryID ~= oldSecondary
         or oldSignature ~= ns.dispelSignature
+end
+
+-- Forever spells with ranks share one name, and a name alone can pick the
+-- wrong rank outside English. Cells cast those by ID. Everything else keeps
+-- its name, which also follows Retail's spell overrides.
+local function ranked(spellID)
+    if not ns.isCamelot then return false end
+    for _, spell in ipairs(ns.knownDispels or {}) do
+        if spell.id == spellID then return #(spell.aliases or {}) > 1 end
+    end
+    return false
+end
+
+function ns.CastByID(spellID)
+    return ranked(spellID) and spellID or nil
+end
+
+-- Macros can't cast by ID, so they get "Name(Rank 2)" in the client's own
+-- words. The rank text loads on demand: until it arrives this is the bare
+-- name, and SPELL_TEXT_UPDATE brings the macro up to date.
+function ns.MacroSpellName(spellID, name)
+    if not (name and ranked(spellID)) then return name end
+    if not (C_Spell and C_Spell.GetSpellSubtext) then return name end
+    local ok, rank = pcall(C_Spell.GetSpellSubtext, spellID)
+    if ok and type(rank) == "string" and rank ~= "" then return name .. "(" .. rank .. ")" end
+    if C_Spell.RequestLoadSpellData then pcall(C_Spell.RequestLoadSpellData, spellID) end
+    return name
 end
 
 function ns.CanDispel()

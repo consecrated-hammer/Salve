@@ -214,6 +214,9 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
         if ns.Attach then ns.Attach:HostChanged() end
         if ns.Panel and ns.Panel.RefreshRoleBadges then ns.Panel:RefreshRoleBadges() end
 
+    elseif event == "SPELL_TEXT_UPDATE" then
+        if ns.Mouseover and ns.Mouseover.SpellTextLoaded then ns.Mouseover:SpellTextLoaded(arg1) end
+
     elseif event == "RAID_TARGET_UPDATE" then
         if ns.Panel and ns.Panel.RefreshRoleBadges then ns.Panel:RefreshRoleBadges() end
 
@@ -324,6 +327,7 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
         ns.FlushPending()
         -- A reset requested mid-fight was deferred rather than erroring.
         if ns.deferredPosition then ns.Panel:ApplyPosition() end
+        if ns.Mouseover and ns.Mouseover.FlushPending then ns.Mouseover:FlushPending() end
         if ns.Attach then ns.Attach:HostChanged() end
     end
 end)
@@ -364,6 +368,8 @@ end
 pcall(frame.RegisterEvent, frame, "PLAYER_ROLES_ASSIGNED")
 -- Raid markers, for the role and marker icon.
 pcall(frame.RegisterEvent, frame, "RAID_TARGET_UPDATE")
+-- Spell ranks load on demand; the mouseover macros name them.
+if ns.isCamelot then pcall(frame.RegisterEvent, frame, "SPELL_TEXT_UPDATE") end
 
 -- Filter at registration so group members' casts never enter Lua. The handler
 -- then narrows this further to Salve's known dispel spell IDs.

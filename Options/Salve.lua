@@ -40,7 +40,7 @@ local TAB_KEYS = {
     Layout = { "orientation", "horizontalGrowth", "verticalGrowth", "columns",
         "spacing", "scale", "boxWidth", "boxHeight", "previewUnits" },
     Cells = { "showBorders", "showStacks", "showDispelTypeIcon", "dispelTypeIconSize",
-        "dispelTypeIconPosition", "showWhenClean", "useClassColours", "cleanAlpha", "outOfRangeAlpha" },
+        "dispelTypeIconPosition", "showClickCue", "clickCuePosition", "clickCueSize", "showWhenClean", "useClassColours", "cleanAlpha", "outOfRangeAlpha" },
     ["Names and icons"] = { "showNames", "nameJustifyH", "nameJustifyV", "nameFontSize",
         "roleIcon", "roleIconRoles", "roleIconPosition", "roleIconPlacement", "roleIconSize" },
     Members = { "sortMode", "sortRoleOrder", "sortReverse", "sortSelf", "showOwnPet", "showPartyPets",
@@ -209,6 +209,33 @@ HC.Settings:NewPage({
                 560, 150, 180)
             diy = O.Flush(iconDetails, diy)
             add(iconDetails, -diy + 4, function() return db.showDispelTypeIcon end)
+
+            local cue = section(panel, 2)
+            local cy = -8
+            _, cy = O.Header(cue, "Click hint", cy)
+            local cueToggle
+            cueToggle, cy = O.Check(cue, "Show click hint",
+                "Shows which click cures the debuff on a lit cell: L, R or M, or 4 and up for side buttons. A small a, c or s first means hold Alt, Ctrl or Shift.", cy,
+                function() return db.showClickCue end,
+                function(value) ns.Set("showClickCue", value) end)
+            cy = O.Flush(cue, cy)
+            add(cue, -cy + 4)
+            local cueDetails = section(panel, 2, cueToggle)
+            cy = -4
+            _, cy = O.Slider(cueDetails, "Click hint size",
+                "Letter size in pixels before UI scale.", cy,
+                8, 32, 1,
+                function() return db.clickCueSize end,
+                function(value) ns.Set("clickCueSize", value) end)
+            _, cy = O.Dropdown(cueDetails, "Click hint position",
+                "Choose which part of the cell holds the letter. Role icons start in the top right too.", cy,
+                { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT", "CENTER" },
+                { "Top left", "Top right", "Bottom left", "Bottom right", "Centre" },
+                function() return db.clickCuePosition end,
+                function(value) ns.Set("clickCuePosition", value) end,
+                560, 150, 180)
+            cy = O.Flush(cueDetails, cy)
+            add(cueDetails, -cy + 4, function() return db.showClickCue end)
 
             local inactive = section(panel, 2)
             local iy = -8

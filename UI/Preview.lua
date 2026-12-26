@@ -128,6 +128,7 @@ local function renderBoxes(boxes, frame, count, layout, state, cooldownState,
     Preview.lockoutName = roster[lockoutCell] and roster[lockoutCell].name or nil
     local lockoutSample = Preview:SampleLockout()
     local rootedSpell = Preview:SampleRootedSpell()
+    local clickCues = ns.db.showClickCue and ns.Bindings and ns.Bindings:CueLetters()
     for i, box in ipairs(boxes) do
         if i <= count then
             if cells then
@@ -163,10 +164,14 @@ local function renderBoxes(boxes, frame, count, layout, state, cooldownState,
                 else
                     box.previewDispelIcon:Hide()
                 end
+                local cue = clickCues and clickCues[dispelType] or ""
+                if cue ~= "" then ns.Binding.StyleClickCue(box.previewClickCue, box) end
+                box.previewClickCue:SetText(cue)
             else
                 box.previewFill:Hide()
                 box.previewStack:SetText("")
                 box.previewDispelIcon:Hide()
+                box.previewClickCue:SetText("")
             end
 
             if cooldownState == "COOLDOWN" then

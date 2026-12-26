@@ -106,6 +106,27 @@ local function dispelIconPosition()
     return valid[position] and position or "BOTTOMLEFT"
 end
 
+local function clickCueSize()
+    local value = tonumber(ns.db and ns.db.clickCueSize) or 14
+    return math.max(8, math.min(32, value))
+end
+
+-- nil when click hints are off or this client can't draw them.
+local function clickCueLetters()
+    if not (ns.db and ns.db.showClickCue) then return nil end
+    return ns.Bindings and ns.Bindings.CueLetters and ns.Bindings:CueLetters() or nil
+end
+
+local function clickCueSignature()
+    local letters = clickCueLetters()
+    if not letters then return "off" end
+    local parts = { clickCueSize(), tostring(ns.db.clickCuePosition) }
+    for _, dispelType in ipairs(ns.DISPEL_TYPES or {}) do
+        parts[#parts + 1] = letters[dispelType] or ""
+    end
+    return table.concat(parts, ",")
+end
+
 -- ── Capability probe ───────────────────────────────────────────────────────
 -- These interfaces are new in 12.1.0 and undocumented publicly. Probe once,
 -- record what this client offers, and report it from /salve debug.
@@ -543,11 +564,48 @@ local function initializeFrame(box)
             pcall(b.SetApplicationCount, b, b.salveStack, {})
         end
 
+        -- Click hint. The engine picks the letter from the debuff's type, which
+        -- is secret in combat, so every type needs an entry: one left out would
+        -- draw Blizzard's own type symbol instead.
+        local letters = clickCueLetters()
+        if letters and b.SetDispelTypeText then
+            local ok, err = pcall(function()
+                local text = b.salveClickCue
+                if not text then
+                    text = b:CreateFontString(nil, "OVERLAY")
+                    b.salveClickCue = text
+                end
+                Binding.StyleClickCue(text, b)
+                local map = { None = "" }
+                for _, dispelType in ipairs(ns.DISPEL_TYPES or {}) do
+                    map[dispelType] = letters[dispelType] or ""
+                end
+                b:SetDispelTypeText(text, {
+                    customDispelTextMap = map,
+                    showWhenHarmful = true,
+                    showWhenHelpful = false,
+                })
+            end)
+            -- The hint is an extra. The cell still lights and clicks without it.
+            if not ok then Binding.clickCueFailure = tostring(err) end
+        end
+
 
         if not box.salveVisualBindFailure then
             Binding.boundCount = Binding.boundCount + 1
         end
     end
+end
+
+-- Shared with the preview, so both draw the letter the same way.
+function Binding.StyleClickCue(text, owner)
+    local position = ns.db and ns.db.clickCuePosition or "TOPRIGHT"
+    local x = position:find("LEFT") and 1 or position:find("RIGHT") and -1 or 0
+    local y = position:find("TOP") and -1 or position:find("BOTTOM") and 1 or 0
+    text:ClearAllPoints()
+    text:SetPoint(position, owner, position, x, y)
+    text:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", clickCueSize(), "OUTLINE")
+    text:SetTextColor(1, 1, 1)
 end
 
 -- ── Attaching one box ──────────────────────────────────────────────────────
@@ -602,6 +660,7 @@ function Binding:Attach(box, unit)
         tostring(ns.db.showDispelTypeIcon ~= false),
         dispelIconSize(), dispelIconPosition(),
         dispelTypeSignature(),
+        clickCueSignature(),
     }, "|")
 
     -- Fast path: same slot, possibly a different unit, possibly parked.

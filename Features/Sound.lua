@@ -20,10 +20,18 @@ local DEFAULT_SOUND = "Interface\\AddOns\\Salve\\Media\\DispelAlert.ogg"
 -- is its own file. 100% is the original, which already peaks at full scale.
 local VOLUME_SOUND = "Interface\\AddOns\\Salve\\Media\\DispelAlert-%d.ogg"
 
-local function dispelSoundFile()
+local function quieterNow()
+    return ns.db and ns.db.quieterInGroups == true
+        and ((IsInRaid and IsInRaid()) or (IsInGroup and IsInGroup())) or false
+end
+
+-- quieter: use the group volume, which never makes an alert louder.
+local function dispelSoundFile(quieter)
     local db = ns.db
     if db and db.soundFile then return db.soundFile end
-    local volume = math.floor((db and tonumber(db.dispelVolume) or 100) / 10 + 0.5) * 10
+    local volume = db and tonumber(db.dispelVolume) or 100
+    if quieter then volume = math.min(volume, tonumber(db and db.groupVolume) or 50) end
+    volume = math.floor(volume / 10 + 0.5) * 10
     if volume >= 100 then return DEFAULT_SOUND end
     return VOLUME_SOUND:format(math.max(10, volume))
 end
@@ -36,7 +44,10 @@ local VALID_DISPEL = {}
 for _, dispelType in ipairs(ns.DISPEL_TYPES) do VALID_DISPEL[dispelType] = true end
 
 Sound.sources = {}
+-- unit token -> spell ID -> handle, and the settings each was made with. Two
+-- flat tables: a raid can hold tens of thousands of these.
 Sound.handles = {}
+Sound.signatures = {}
 Sound.registered = 0
 Sound.expected = 0
 Sound.activeInstanceID = 0
@@ -52,6 +63,11 @@ Sound.pendingLearnUnits = {}
 local refreshPending = false
 local activationPending = false
 local applyTimer
+local batch, batchTimer
+
+-- Forever's list is about a thousand IDs, which a full raid multiplies by 40.
+-- Work beyond this many calls carries on over the next frames.
+local CALLS_PER_FRAME = 400
 
 local function registrationUnsafe()
     if ns.StructuralChangesUnsafe then return ns.StructuralChangesUnsafe() end
@@ -136,9 +152,9 @@ function Sound:RegisterData(source, scopes)
         if scopeType and scopeID and type(scope) == "table" then
             local entry = {
                 name = scope.name, season = scope.season, coverage = scope.coverage,
-                debuffs = {},
+                debuffs = {}, ids = {},
             }
-            local seen = {}
+            local seen = entry.ids
             for _, record in ipairs(scope.debuffs or {}) do
                 local spellID = type(record) == "table" and tonumber(record.spellID)
                 local dispelType = type(record) == "table" and record.dispelType
@@ -146,6 +162,23 @@ function Sound:RegisterData(source, scopes)
                     and not seen[spellID] then
                     seen[spellID] = true
                     entry.debuffs[#entry.debuffs + 1] = record
+                end
+            end
+            -- IDs taken from the client's spell data rather than seen in play.
+            -- Sounds only: the global scope never reaches the cell overlay.
+            if scopeType == "global" and type(scope.gameData) == "table" then
+                for _, dispelType in ipairs(ns.DISPEL_TYPES) do
+                    for _, spellID in ipairs(scope.gameData[dispelType] or {}) do
+                        if not seen[spellID] then
+                            -- Not `true`: these are unconfirmed, so meeting
+                            -- one in play is still worth learning.
+                            seen[spellID] = "gameData"
+                            entry.debuffs[#entry.debuffs + 1] = {
+                                spellID = spellID, dispelType = dispelType,
+                                verified = true, gameData = true,
+                            }
+                        end
+                    end
                 end
             end
             normalized[scopeType .. ":" .. scopeID] = entry
@@ -161,12 +194,7 @@ end
 function Sound:KnownCurated(scopeKey, spellID)
     if type(scopeKey) == "number" then scopeKey = "instance:" .. scopeKey end
     local scope = self.sources.Salve and self.sources.Salve[scopeKey]
-    if scope then
-        for _, record in ipairs(scope.debuffs) do
-            if record.spellID == spellID then return true end
-        end
-    end
-    return false
+    return scope ~= nil and scope.ids[spellID] == true
 end
 
 function Sound:PruneLearned(scopeKey)
@@ -321,102 +349,189 @@ function Sound:ActiveRecords(includeGlobalSounds)
 end
 
 local function soundArg()
-    local file = dispelSoundFile()
+    local file = dispelSoundFile(quieterNow())
     if type(file) == "number" then return "soundFileID", file end
     return "soundFileName", file
 end
 
-function Sound:Clear()
-    if #self.handles == 0 then
-        self.registered = 0
-        return true
-    end
+-- ── Registration ───────────────────────────────────────────────────────────
+--
+-- A registration follows its unit token, whoever holds it, so a roster change
+-- only adds or removes tokens. Rebuilding everything would repeat tens of
+-- thousands of calls each time someone joins a raid.
 
-    local remove = C_UnitAuras and (C_UnitAuras.RemoveAuraSound
-        or C_UnitAuras.RemoveAuraAppliedSound)
-    if not remove then
-        self.lastFailure = "the client has no aura-sound removal API"
+local function removeHandle(work, unit, spellID)
+    local held = Sound.handles[unit]
+    local handle = held and held[spellID]
+    if not handle then return true end
+    if not pcall(work.remove, handle) then
+        work.unremoved = work.unremoved + 1
+        Sound.lastFailure = tostring(work.unremoved)
+            .. " aura-sound registrations could not be removed"
         return false
     end
+    held[spellID] = nil
+    Sound.signatures[unit][spellID] = nil
+    if not next(held) then Sound.handles[unit], Sound.signatures[unit] = nil, nil end
+    Sound.registered = Sound.registered - 1
+    return true
+end
 
-    local failed = {}
-    for _, handle in ipairs(self.handles) do
-        if not pcall(remove, handle) then failed[#failed + 1] = handle end
+local function addHandle(work, unit, spellID)
+    local held = Sound.handles[unit]
+    local entry = held and held[spellID]
+    if entry and Sound.signatures[unit][spellID] == work.signature then return false end
+    -- Swap the old settings out first, so one debuff never sounds twice.
+    if entry and not removeHandle(work, unit, spellID) then return true end
+
+    local info = {
+        unitToken = unit,
+        spellID = spellID,
+        outputChannel = work.channel,
+        throttleSeconds = work.throttle,
+    }
+    info[work.argKey] = work.argVal
+    local ok, handle
+    if work.trigger then
+        ok, handle = pcall(work.add, work.trigger, info)
+    else
+        ok, handle = pcall(work.add, info)
     end
-    self.handles = failed
-    self.registered = #failed
-    if #failed > 0 then
-        self.lastFailure = tostring(#failed) .. " aura-sound registrations could not be removed"
-        return false
+    if ok and handle then
+        held = Sound.handles[unit]
+        if not held then
+            held = {}
+            Sound.handles[unit], Sound.signatures[unit] = held, {}
+        end
+        held[spellID] = handle
+        Sound.signatures[unit][spellID] = work.signature
+        Sound.registered = Sound.registered + 1
+    elseif not Sound.lastFailure then
+        Sound.lastFailure = "registration rejected for spell "
+            .. tostring(spellID) .. " on " .. unit
     end
     return true
 end
 
+local function stopBatch()
+    if batchTimer then batchTimer:Cancel() end
+    batch, batchTimer = nil, nil
+end
+
+-- One frame's worth: removals first, then additions, the reviewed and learned
+-- IDs ahead of the long Forever list.
+local function runBatch()
+    batchTimer = nil
+    local work = batch
+    if not work then return end
+    if registrationUnsafe() then
+        -- Combat started part-way. What is registered keeps working, and the
+        -- next safe refresh picks up the difference.
+        stopBatch()
+        refreshPending = true
+        return
+    end
+
+    local calls = 0
+    while work.removeIndex <= #work.removals do
+        if calls >= CALLS_PER_FRAME then break end
+        local item = work.removals[work.removeIndex]
+        work.removeIndex = work.removeIndex + 1
+        removeHandle(work, item[1], item[2])
+        calls = calls + 1
+    end
+    while work.removeIndex > #work.removals and work.recordIndex <= #work.records do
+        if calls >= CALLS_PER_FRAME then break end
+        if addHandle(work, work.units[work.unitIndex], work.records[work.recordIndex].spellID) then
+            calls = calls + 1
+        end
+        work.unitIndex = work.unitIndex + 1
+        if work.unitIndex > #work.units then
+            work.unitIndex, work.recordIndex = 1, work.recordIndex + 1
+        end
+    end
+
+    if work.removeIndex > #work.removals and work.recordIndex > #work.records then
+        stopBatch()
+    else
+        batchTimer = C_Timer.NewTimer(0, runBatch)
+    end
+end
+
 function Sound:Refresh()
+    -- The built-in catalogue registers itself while the addon is still loading.
+    if not ns.db then return end
     if registrationUnsafe() then
         refreshPending = true
         return
     end
     refreshPending = false
-
-    if not self:Clear() then return end
-    -- A successful clear starts a fresh apply attempt. Do not keep showing an
-    -- error from an earlier transient failure after registrations recover.
+    stopBatch()
+    -- Each refresh is a fresh attempt. Do not keep showing an error from an
+    -- earlier transient failure after registrations recover.
     self.lastFailure = nil
     self.expected = 0
-    if not dispelSoundEnabled() then return end
 
-    local add = C_UnitAuras and (C_UnitAuras.AddAuraSound
-        or C_UnitAuras.AddAuraAppliedSound)
-    if not add then
-        self.lastFailure = "the client has no supported aura-sound API"
+    local api = C_UnitAuras or {}
+    local work = {
+        add = api.AddAuraSound or api.AddAuraAppliedSound,
+        remove = api.RemoveAuraSound or api.RemoveAuraAppliedSound,
+        units = {}, records = {}, removals = {},
+        removeIndex = 1, recordIndex = 1, unitIndex = 1, unremoved = 0,
+    }
+
+    if dispelSoundEnabled() then
+        if not work.add then
+            self.lastFailure = "the client has no supported aura-sound API"
+        elseif api.AddAuraSound then
+            work.trigger = Enum and Enum.UnitAuraSoundTrigger and Enum.UnitAuraSoundTrigger.Added
+            if work.trigger == nil then
+                self.lastFailure = "UnitAuraSoundTrigger.Added is unavailable"
+            end
+            -- Only the current API takes a throttle, from 0 to 5 seconds.
+            local delay = tonumber(ns.db.dispelRepeatDelay) or 0
+            if delay > 0 then work.throttle = math.min(5, delay) end
+        end
+        if not self.lastFailure then
+            -- Native aura sounds are registered by spell ID only. Unlike the
+            -- cell overlay, that API accepts no RAID_PLAYER_DISPELLABLE
+            -- predicate. Use the scope/cure-matched list of known IDs.
+            local gameData = {}
+            for _, record in ipairs(self:ActiveSoundRecords()) do
+                local list = record.gameData and gameData or work.records
+                list[#list + 1] = record
+            end
+            for _, record in ipairs(gameData) do work.records[#work.records + 1] = record end
+            work.units = self:CurrentUnitTokens()
+            ns.AppendMonitoredPets(work.units)
+        end
+    end
+    self.expected = #work.records * #work.units
+    if self.expected == 0 then work.records = {} end
+
+    work.argKey, work.argVal = soundArg()
+    work.channel = ns.db.soundChannel or "Master"
+    work.signature = table.concat({
+        tostring(work.argVal), work.channel, tostring(work.throttle or 0),
+    }, "|")
+
+    local wantedUnits, wantedSpells = {}, {}
+    for _, unit in ipairs(work.units) do wantedUnits[unit] = true end
+    for _, record in ipairs(work.records) do wantedSpells[record.spellID] = true end
+    for unit, held in pairs(self.handles) do
+        for spellID in pairs(held) do
+            if not (wantedUnits[unit] and wantedSpells[spellID]) then
+                work.removals[#work.removals + 1] = { unit, spellID }
+            end
+        end
+    end
+    if not work.remove and next(self.handles) then
+        self.lastFailure = "the client has no aura-sound removal API"
         return
     end
 
-    local trigger
-    if C_UnitAuras.AddAuraSound then
-        trigger = Enum and Enum.UnitAuraSoundTrigger and Enum.UnitAuraSoundTrigger.Added
-        if trigger == nil then
-            self.lastFailure = "UnitAuraSoundTrigger.Added is unavailable"
-            return
-        end
-    end
-
-    -- Native aura sounds are registered by spell ID only. Unlike the cell
-    -- overlay, that API accepts no RAID_PLAYER_DISPELLABLE predicate. Use the
-    -- scope/cure-matched list of known IDs.
-    local records = self:ActiveSoundRecords()
-    local units = self:CurrentUnitTokens()
-    ns.AppendMonitoredPets(units)
-    self.expected = #records * #units
-    if self.expected == 0 then return end
-
-    local argKey, argVal = soundArg()
-    local channel = ns.db.soundChannel or "Master"
-    for _, unit in ipairs(units) do
-        for _, record in ipairs(records) do
-            local info = {
-                unitToken = unit,
-                spellID = record.spellID,
-                outputChannel = channel,
-            }
-            info[argKey] = argVal
-
-            local ok, handle
-            if trigger then
-                ok, handle = pcall(add, trigger, info)
-            else
-                ok, handle = pcall(add, info)
-            end
-            if ok and handle then
-                self.handles[#self.handles + 1] = handle
-                self.registered = self.registered + 1
-            elseif not self.lastFailure then
-                self.lastFailure = "registration rejected for spell "
-                    .. tostring(record.spellID) .. " on " .. unit
-            end
-        end
-    end
+    batch = work
+    runBatch()
 end
 
 function Sound:RequestRefresh()
@@ -470,7 +585,7 @@ function Sound:OnSettingChanged(key)
         -- Enabling may need to load the current instance module; disabling
         -- must make it inactive and remove all registrations.
         self:ActivateCurrentInstance()
-    elseif key == "dispelVolume" then
+    elseif key == "dispelVolume" or key == "groupVolume" or key == "dispelRepeatDelay" then
         -- Dragging fires once per step; rebuild the registrations once.
         self:ScheduleRefresh()
     elseif key ~= "movementSoundEnabled" then
@@ -479,8 +594,9 @@ function Sound:OnSettingChanged(key)
     end
 end
 
-function Sound:Test(quietSuccess)
-    local file = dispelSoundFile()
+-- groupVolume: play it as it sounds in a group with Quieter in groups on.
+function Sound:Test(quietSuccess, groupVolume)
+    local file = dispelSoundFile(groupVolume == true)
     local channel = (ns.db and ns.db.soundChannel) or "Master"
     local ok, willPlay, handle = pcall(PlaySoundFile, file, channel)
     if ok and willPlay then

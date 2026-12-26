@@ -111,6 +111,51 @@ equal(ns.Bindings:Describe(ns.db.bindings[1]), "Dispel Magic",
 equal(ns.Bindings:IsDispelSpell(988), true,
     "current learned rank drives cooldown matching")
 
+-- A ranked spell is written to the cell by ID, everything else by name.
+do
+    local cast = {}
+    local cell = { SetAttribute = function(_, key, value) cast[key] = value end }
+    ns.CastByID = function(id) return id == 988 and id or nil end
+    ns.Bindings:Apply(cell)
+    equal(cast.type1, "spell", "ranked spell is still a spell action")
+    equal(cast.spell1, 988, "ranked spell casts by ID")
+    ns.CastByID = function() return nil end
+    ns.Bindings:Apply(cell)
+    equal(cast.spell1, "Dispel Magic", "unranked spell casts by name")
+    ns.CastByID = nil
+end
+
+-- Click hints.
+do
+    local saved = { ns.spellID, ns.spellName, ns.secondaryID, ns.secondaryName, ns.knownDispels, ns.db.bindings, ns.db.bindingsCustom }
+    ns.DISPEL_TYPES = { "Magic", "Curse", "Disease", "Poison" }
+    ns.spellID, ns.spellName, ns.secondaryID, ns.secondaryName = 1, "Cleanse", 2, "Cleanse Toxins"
+    ns.knownDispels = {
+        { id = 1, name = "Cleanse", cures = { Magic = true, Poison = true } },
+        { id = 2, name = "Cleanse Toxins", cures = { Poison = true, Disease = true } },
+    }
+    ns.db.bindings, ns.db.bindingsCustom = {}, nil
+    local letters = ns.Bindings:CueLetters()
+    equal(letters.Magic, "L", "primary school shows left")
+    equal(letters.Poison, "L", "a shared school prefers the primary")
+    equal(letters.Disease, "R", "secondary school shows right")
+    equal(letters.Curse, "", "a school no click cures stays blank")
+    ns.db.bindings = {
+        { key = "CTRL-BUTTON1", role = "PRIMARY" }, { key = "BUTTON3", role = "PRIMARY" },
+        { key = "ALT-SHIFT-BUTTON5", role = "SECONDARY" }, { key = "BUTTON1", action = "TARGET" },
+    }
+    ns.db.bindingsCustom = true
+    letters = ns.Bindings:CueLetters()
+    equal(letters.Magic, "M", "the plainest chord wins")
+    equal(letters.Disease, "as5", "modifiers and side buttons")
+    ns.db.bindings = { { key = "BUTTON2", role = "SECONDARY" } }
+    letters = ns.Bindings:CueLetters()
+    equal(letters.Poison, "R", "an unbound primary leaves its school to the other cure")
+    equal(letters.Magic, "", "and never promises a click that isn't there")
+    ns.spellID, ns.spellName, ns.secondaryID, ns.secondaryName, ns.knownDispels, ns.db.bindings, ns.db.bindingsCustom =
+        saved[1], saved[2], saved[3], saved[4], saved[5], saved[6], saved[7]
+end
+
 print("binding tests passed")
 
 -- Retirement preserves every individual action and clears only the old command.
