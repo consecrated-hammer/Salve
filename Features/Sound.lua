@@ -16,6 +16,17 @@ local Sound = ns.Sound
 -- client, while numeric FileDataIDs were accepted without producing native
 -- aura audio. This original Salve tone ships with the addon under its GPL.
 local DEFAULT_SOUND = "Interface\\AddOns\\Salve\\Media\\DispelAlert.ogg"
+-- WoW has no volume argument for addon or native aura sounds, so each 10% step
+-- is its own file. 100% is the original, which already peaks at full scale.
+local VOLUME_SOUND = "Interface\\AddOns\\Salve\\Media\\DispelAlert-%d.ogg"
+
+local function dispelSoundFile()
+    local db = ns.db
+    if db and db.soundFile then return db.soundFile end
+    local volume = math.floor((db and tonumber(db.dispelVolume) or 100) / 10 + 0.5) * 10
+    if volume >= 100 then return DEFAULT_SOUND end
+    return VOLUME_SOUND:format(math.max(10, volume))
+end
 -- A movement impairment needs to be unmistakable from the ordinary dispel
 -- alert. This is Blizzard's Entangling Roots end-state sound, available as a
 -- Retail FileDataID and intentionally not affected by the dispel-tone setting.
@@ -310,7 +321,7 @@ function Sound:ActiveRecords(includeGlobalSounds)
 end
 
 local function soundArg()
-    local file = (ns.db and ns.db.soundFile) or DEFAULT_SOUND
+    local file = dispelSoundFile()
     if type(file) == "number" then return "soundFileID", file end
     return "soundFileName", file
 end
@@ -459,6 +470,9 @@ function Sound:OnSettingChanged(key)
         -- Enabling may need to load the current instance module; disabling
         -- must make it inactive and remove all registrations.
         self:ActivateCurrentInstance()
+    elseif key == "dispelVolume" then
+        -- Dragging fires once per step; rebuild the registrations once.
+        self:ScheduleRefresh()
     elseif key ~= "movementSoundEnabled" then
         -- Learned opt-out, channel and file changes only rebuild registrations.
         self:RequestRefresh()
@@ -466,7 +480,7 @@ function Sound:OnSettingChanged(key)
 end
 
 function Sound:Test(quietSuccess)
-    local file = (ns.db and ns.db.soundFile) or DEFAULT_SOUND
+    local file = dispelSoundFile()
     local channel = (ns.db and ns.db.soundChannel) or "Master"
     local ok, willPlay, handle = pcall(PlaySoundFile, file, channel)
     if ok and willPlay then

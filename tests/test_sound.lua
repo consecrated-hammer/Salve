@@ -205,6 +205,37 @@ equal(#removed > removedBeforeEncounter, true,
 equal(ns.Sound.lastFailure, nil,
     "deferred sound refresh does not report a transient rejection")
 
+-- Dispel volume picks a bundled file, for the native alerts and the test alike.
+do
+    local before = #added
+    refreshTimer = nil
+    ns.db.dispelVolume = 40
+    ns.Sound:OnSettingChanged("dispelVolume")
+    ns.db.dispelVolume = 30
+    ns.Sound:OnSettingChanged("dispelVolume")
+    equal(#added, before, "dragging the volume waits before re-registering")
+    encounterActive = true
+    refreshTimer()
+    equal(#added, before, "a volume change waits for the encounter to end")
+    encounterActive = false
+    ns.Sound:FlushPending()
+    equal(added[#added].soundFileName, "Interface\\AddOns\\Salve\\Media\\DispelAlert-30.ogg",
+        "native alerts use the chosen volume")
+    for volume = 10, 100, 10 do
+        ns.db.dispelVolume = volume
+        ns.Sound:Test(true)
+        local name = playedSound[#playedSound].file:match("([^\\]+)$")
+        local file = io.open("Media/" .. name, "rb")
+        equal(file ~= nil, true, "Media ships " .. name)
+        file:close()
+    end
+    equal(playedSound[#playedSound].file, "Interface\\AddOns\\Salve\\Media\\DispelAlert.ogg",
+        "full volume keeps the original sound")
+    ns.Sound:PlayMovementWarning()
+    equal(playedSound[#playedSound].file, 3151600, "dispel volume leaves the movement sound alone")
+    ns.db.dispelVolume = 100
+end
+
 ns.Sound:OnSettingChanged("soundChannel")
 equal(ns.Sound.activeModule, "Built-in catalogue",
     "channel change keeps the built-in catalogue selected")

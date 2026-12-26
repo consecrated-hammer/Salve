@@ -135,6 +135,15 @@ HC.Settings:NewPage({
 
         return y
     end, function() return soundEnabled("dispelSoundEnabled") or (movementEnabled() and soundEnabled("movementSoundEnabled")) end, dispel)
+    section(nil, function(frame, y)
+        _, y = O.Slider(frame, "Dispel volume",
+            "Loudness of the dispel alert. 100% is the original. Changes made in combat apply when it ends.", y,
+            10, 100, 10,
+            function() return db.dispelVolume end,
+            function(value) ns.Set("dispelVolume", value) end,
+            function(value) return string.format("%d%%", value) end)
+        return y
+    end, function() return soundEnabled("dispelSoundEnabled") end, dispel)
     section("Chat messages", function(frame, y)
         _, y = O.Check(frame, "Announce new learning zone",
             "Print when learning moves to another zone or instance. Turning this off keeps learning active.", y,
@@ -149,7 +158,7 @@ HC.Settings:NewPage({
     section(nil, function(frame, y)
         _, y = O.PageReset(frame, y, function()
             for _, key in ipairs({ "soundEnabled", "dispelSoundEnabled", "learnedDispelSounds", "selfDispelNotification", "learningScopeMessages",
-                "learningDiscoveryMessages", "soundChannel", "soundFile", "movementAlertsEnabled", "inferredSlowAlertsEnabled",
+                "learningDiscoveryMessages", "soundChannel", "soundFile", "dispelVolume", "movementAlertsEnabled", "inferredSlowAlertsEnabled",
                 "movementSoundEnabled", "movementTextNotification", "movementTextOutput", "movementChatWindow", "movementTextX", "movementTextY" }) do
                 ns.Set(key, ns.defaults[key])
             end

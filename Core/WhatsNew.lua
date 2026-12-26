@@ -6,6 +6,9 @@ local addonName, ns = ...
 -- the lines short and player-facing; details stay in CHANGELOG.md. A `page`
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
+    { version = "1.17.0", date = "2026-12-26", items = {
+        { title = "Inside voice", text = "Dispel volume under Alerts turns the dispel sound down in 10% steps, without touching the rest of your game.", page = "Alerts" },
+    } },
     { version = "1.16.4", date = "2026-12-25", items = {
         { title = "No more blocked actions", text = "The self-dispel message watches your own debuffs instead of asking for the combat log, which WoW doesn't let addons have. If WoW hides a debuff in combat, your dispel sound still covers you.", kind = "fix", page = "Alerts" },
     } },

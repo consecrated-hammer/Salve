@@ -537,13 +537,14 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     equal(ns.db.learningScopeMessages, false, toc .. ": scope message checkbox saves false")
     equal(ns.db.learningDiscoveryMessages, false, toc .. ": discovery message checkbox saves false")
     equal(ns.db.learnMode, true, toc .. ": muting messages keeps learning enabled")
-    ns.db.soundChannel, ns.db.selfDispelNotification = "SFX", false
+    ns.db.soundChannel, ns.db.selfDispelNotification, ns.db.dispelVolume = "SFX", false, 30
     wow.Click(wow.FindButton("Reset alerts"))
     wow.Click(ns.HammerCore.Dialog.frame.accept)
     equal(ns.db.learningScopeMessages, true, toc .. ": Reset alerts restores scope messages")
     equal(ns.db.learningDiscoveryMessages, true, toc .. ": Reset alerts restores discovery messages")
     equal(ns.db.learnedDispelSounds, true, toc .. ": Reset alerts restores learned dispel sounds")
     equal(ns.db.soundChannel, "Master", toc .. ": Reset alerts restores the sound channel")
+    equal(ns.db.dispelVolume, 100, toc .. ": Reset alerts restores the dispel volume")
     equal(ns.db.selfDispelNotification, true, toc .. ": Reset alerts restores the self-dispel text")
 
     -- Commands.

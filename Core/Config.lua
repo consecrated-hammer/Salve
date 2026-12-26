@@ -179,6 +179,8 @@ ns.defaults = {
     selfDispelNotification = true,
     soundChannel  = "Master",
     soundFile     = nil,
+    -- Percent, in steps of 10. Each step is a file in Media.
+    dispelVolume  = 100,
 
     -- Compatibility state for older code and diagnostics. Aura learning is a
     -- core feature now and is normalized on at every load rather than exposed
@@ -333,6 +335,7 @@ local function normalizePreferences(db)
         BOTTOMRIGHT = true, BOTTOM = true, BOTTOMLEFT = true, CORNER = true,
     })
     enumOrDefault(db, "handleRightClick", { SETTINGS = true, PROFILES = true })
+    numberInRange(db, "dispelVolume", 10, 100, true)
     if db.soundFile ~= nil and type(db.soundFile) ~= "string" and type(db.soundFile) ~= "number" then
         db.soundFile = ns.defaults.soundFile
     end
@@ -630,7 +633,8 @@ function ns.Set(key, value)
     end
 
     if key == "soundEnabled" or key == "dispelSoundEnabled" or key == "learnedDispelSounds"
-        or key == "movementSoundEnabled" or key == "soundChannel" or key == "soundFile" then
+        or key == "movementSoundEnabled" or key == "soundChannel" or key == "soundFile"
+        or key == "dispelVolume" then
         if ns.Sound then ns.Sound:OnSettingChanged(key) end
         return
     end

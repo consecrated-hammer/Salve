@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Salve (WoW Forever)
 ## Author: consecrated-hammer
-## Version: 1.16.4
+## Version: 1.17.0
 ## X-ReleaseDate: 2026-12-25
 ## Notes: WoW Forever (Camelot) build using Salve's Mainline backend.
 ## AllowLoadGameType: camelot

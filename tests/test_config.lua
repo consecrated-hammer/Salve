@@ -223,6 +223,7 @@ SalveDB = {
     tooltipAnchor = "DIAGONAL",
     showBorders = "broken",
     soundChannel = "Unknown",
+    dispelVolume = 500,
 }
 SalveLearnedDB = nil
 ns.InitConfig()
@@ -237,6 +238,7 @@ equal(ns.db.settingsPoint, "broken", "HammerCore, not Salve, repairs the setting
 equal(ns.db.tooltipAnchor, "RIGHT", "invalid tooltip anchor is repaired")
 equal(ns.db.showBorders, true, "invalid border setting is repaired")
 equal(ns.db.soundChannel, "Master", "invalid sound channel is repaired")
+equal(ns.db.dispelVolume, 100, "dispel volume is clamped")
 equal(ns.db.handlePosition, "TOPLEFT", "invalid handle position is repaired")
 equal(ns.db.soundFile, nil, "invalid sound file is repaired")
 ns.db.bindings.injected = true
