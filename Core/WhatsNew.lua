@@ -6,6 +6,9 @@ local addonName, ns = ...
 -- the lines short and player-facing; details stay in CHANGELOG.md. A `page`
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
+    { version = "1.17.1", date = "2026-12-28", items = {
+        { title = "Front and centre", text = "A centred click hint now looks centred on its cell.", kind = "fix", page = "Salve", tab = "Cells" },
+    } },
     { version = "1.17.0", date = "2026-12-26", items = {
         { title = "Inside voice", text = "Dispel volume under Alerts turns the dispel sound down in 10% steps, without touching the rest of your game. Quieter in groups can lower it further in parties and raids.", page = "Alerts" },
         { title = "Which button was it again?", text = "Show click hint puts a small L or R on a lit cell, so you know which click cures it.", page = "Salve", tab = "Cells" },

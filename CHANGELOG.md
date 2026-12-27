@@ -7,6 +7,10 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Front and centre.** A centred click hint now looks centred. The letter L keeps most of itself on the left, so it gets a gentle shove.
+
 ## [1.17.0] - 2026-12-26
 
 ### Added

@@ -597,10 +597,20 @@ local function initializeFrame(box)
     end
 end
 
+-- An L or R has most of its ink on the left of its own box, about 7% of its
+-- height in the game's font, so centring the box leaves it looking off. The
+-- engine picks the letter, so this only applies when they're all L or R.
+local function centreNudge()
+    for _, letter in pairs(clickCueLetters() or {}) do
+        if letter ~= "" and letter ~= "L" and letter ~= "R" then return 0 end
+    end
+    return math.floor(clickCueSize() * 0.07 + 0.5)
+end
+
 -- Shared with the preview, so both draw the letter the same way.
 function Binding.StyleClickCue(text, owner)
     local position = ns.db and ns.db.clickCuePosition or "TOPRIGHT"
-    local x = position:find("LEFT") and 1 or position:find("RIGHT") and -1 or 0
+    local x = position:find("LEFT") and 1 or position:find("RIGHT") and -1 or centreNudge()
     local y = position:find("TOP") and -1 or position:find("BOTTOM") and 1 or 0
     text:ClearAllPoints()
     text:SetPoint(position, owner, position, x, y)

@@ -104,7 +104,7 @@ local function auraButton(slotKey)
         CreateFontString = function()
             cueText = {
                 ClearAllPoints = function() end, SetTextColor = function() end,
-                SetPoint = function(self, point) self.point = point end,
+                SetPoint = function(self, point, _, _, x, y) self.point, self.x, self.y = point, x, y end,
                 SetFont = function(self, _, size) self.size = size end,
             }
             return cueText
@@ -288,6 +288,18 @@ do
     equal(cueOptions.showWhenHelpful, false, "never on buffs")
     equal(cueText.size, 12, "hint size")
     equal(cueText.point, "CENTER", "hint position")
+    -- An L's upright is on the left of its box, so dead centre looks off.
+    equal(cueText.x, 1, "a centred L or R is nudged to look centred"); equal(cueText.y, 0, "sideways only")
+    local function nudge(size, position, left)
+        ns.db.clickCueSize, ns.db.clickCuePosition, letters.Magic = size, position, left
+        ns.Binding.StyleClickCue(cueText, cell)
+        return cueText.x
+    end
+    equal(nudge(28, "CENTER", "L"), 2, "further for a bigger one")
+    equal(nudge(12, "CENTER", "M"), 0, "an M is even already")
+    equal(nudge(12, "CENTER", "aL"), 0, "and so is a longer hint")
+    equal(nudge(12, "TOPLEFT", "L"), 1, "corners keep their margin"); equal(nudge(12, "TOPRIGHT", "L"), -1, "on both sides")
+    nudge(12, "CENTER", "L")
     local before = cell.boundSig
     letters = { Magic = "R", Curse = "", Disease = "R", Poison = "L" }
     ns.Binding:Attach(cell, "player")
