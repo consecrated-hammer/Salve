@@ -11,6 +11,7 @@ function GetTime() return 100 end
 local alpha = 0.65
 local ns = {
     Print = function() end,
+    HammerCore = { Skin = { Own = function() end } },
     Panel = {
         frame = {
             GetAlpha = function() return alpha end,

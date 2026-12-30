@@ -127,13 +127,7 @@ HC.Settings:NewPage({
     local listCard = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     listCard:SetPoint("TOPLEFT", 16, y)
     listCard:SetWidth(540)
-    listCard:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8X8",
-        edgeFile = "Interface\\Buttons\\WHITE8X8",
-        edgeSize = 1,
-    })
-    listCard:SetBackdropColor(unpack(T.Colour("raised")))
-    listCard:SetBackdropBorderColor(unpack(T.Colour("edge")))
+    T.Surface(listCard, "raised", "edge")
     local list = listCard:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     list:SetPoint("TOPLEFT", 12, -10)
     list:SetWidth(516)

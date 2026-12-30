@@ -174,6 +174,8 @@ HC:Init({
             ns.Preview:HideWindow()
         end
     end,
+    -- Painted window themes; the player picks in the settings footer.
+    skins = { default = "ivy" },
     whatsNew = ns.WHATS_NEW,
     -- Takeoff and landing only, for Hide on flights. See Features/Flights.lua.
     flights = { estimates = false },

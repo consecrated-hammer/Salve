@@ -299,7 +299,7 @@ function Preview:CreateSettingsPreview()
     bar:SetPoint("TOPLEFT", 1, -1)
     bar:SetPoint("TOPRIGHT", -1, -1)
     bar:SetHeight(WINDOW_HEADER)
-    T.Fill(bar:CreateTexture(nil, "BACKGROUND"), "header"):SetAllPoints()
+    T.Header(bar)
     bar:EnableMouse(true)
     bar:RegisterForDrag("LeftButton")
     bar:SetScript("OnDragStart", function() Preview.windowDock:BeginDrag() end)
@@ -526,6 +526,12 @@ function Preview:HideWindow()
     local HC = ns.HammerCore
     if HC and HC.Settings and HC.Settings.RefreshHeaderAction then HC.Settings:RefreshHeaderAction() end
 end
+
+-- Changing the theme rebuilds the window in the new one.
+ns.HammerCore.Skin.Own({ owner = Preview, fields = { "window", "windowDock", "settingsPreview" },
+    shown = function() return Preview:IsWindowShown() end,
+    hide = function() Preview:HideWindow() end,
+    show = function() Preview:ShowWindow() end })
 
 function Preview:ToggleWindow()
     if self:IsWindowShown() then self:HideWindow() else self:ShowWindow() end

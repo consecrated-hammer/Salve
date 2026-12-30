@@ -154,7 +154,11 @@ HC.Settings:NewPage({
 
             layoutSweeps()
             add(sweeps, function() return layoutSweeps() end)
-            ns.Options.RefreshMovementSweeps = function() panel.hcRefreshAll() end
+            local function refresh() panel.hcRefreshAll() end
+            local function export() ns.Options.RefreshMovementSweeps = refresh end
+            -- A theme's own copy of this page takes over when it comes back.
+            panel.hcRestore = export
+            export()
             addSection(panel, add, nil, function(frame, y)
                 _, y = O.PageLink(frame, y, "Open Key Bindings", "Key Bindings")
                 return y
