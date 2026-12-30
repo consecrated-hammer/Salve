@@ -7,7 +7,7 @@ local addonName, ns = ...
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
     { version = "1.18.0", date = "2026-12-30", items = {
-        { title = "A salve for sore eyes", text = "Salve's settings come in twelve themes, from leafy Ivy to gnomish Cog. Pick one from Theme at the bottom of the window. Your raid cells look the same as ever.", kind = "new" },
+        { title = "A salve for sore eyes", text = "Salve's settings come in twelve themes, from leafy Ivy to gnomish Cog. Pick one from Theme at the bottom of the window, or go Random for a new look every time. Your raid cells look the same as ever.", kind = "new" },
         { title = "Home colours", text = "Your window starts in your race's own theme, such as Moonwell for night elves or Zephyr for Skyborne. Any theme you pick replaces it.", client = "forever", kind = "new" },
     } },
     { version = "1.17.1", date = "2026-12-28", items = {
