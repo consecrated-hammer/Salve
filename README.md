@@ -73,12 +73,13 @@ Orcs on WoW Forever can also bind **Shatter Curse** under
 **Personal dispels**. It starts unbound and works only on your own cell.
 A small **R** cue marks a Curse while the racial is ready; it stays hidden
 when readiness is unavailable. Ordinary class dispels keep their bindings.
-This action adds no sound alerts. Its Forever cue and Bane coverage still need
-an in-game check; see the [personal-dispel checks](https://github.com/consecrated-hammer/Salve/blob/main/docs/forever-personal-dispels.md).
+This action adds no sound alerts. More detail is in the [personal-dispel notes](https://github.com/consecrated-hammer/Salve/blob/main/docs/forever-personal-dispels.md).
 
 ## Settings worth knowing
 
 A small profile icon marks settings saved in the current layout profile. Each affected tab has one legend; unmarked settings are shared across profiles.
+
+**Theme**, at the bottom of the settings window, has twelve looks to choose from, or **Random**. On WoW Forever it starts matched to your race.
 
 The settings pages are **Panel** (Layout, Cells, Names and icons, Members), **Key Bindings**, **Cooldowns** (On cells, Bar, Lockouts), **Alerts**, **Tooltips**, **Position**, **Visibility** and **Profiles**, then **Learned Spells**, **What's new**, **Commands**, **Troubleshooting** and **About**. Search includes settings hidden by a parent switch; selecting one highlights the switch that reveals it.
 
