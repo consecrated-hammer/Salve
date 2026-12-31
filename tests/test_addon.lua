@@ -177,6 +177,30 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     assert(wow.FindButton("Show live preview"), toc .. ": Panel offers the live preview")
     wow.Click(wow.FindButton("Show live preview"))
     equal(ns.Preview:IsWindowShown(), true, toc .. ": the header button opens the live preview")
+    local preview = ns.Preview.settingsPreview
+    local sparkles = assert(preview.sparkles, toc .. ": preview offers the sparkles switch")
+    equal(sparkles:GetChecked(), true, toc .. ": preview starts with sparkles on")
+    HC.Settings:Show("Salve", "Cells")
+    local cellSwitch
+    for _, frame in ipairs(wow.frames) do
+        if frame.hcCheckbox and frame.hcCheckbox.Text:GetText() == "Crowd control sparkles" then
+            cellSwitch = frame.hcCheckbox
+        end
+    end
+    assert(cellSwitch, toc .. ": Cells has the sparkle setting")
+    wow.Click(preview.dispellable)
+    wow.Click(sparkles)
+    equal(ns.Preview.cellState, "CLEAR", toc .. ": sparkles leave the dispel sample off")
+    equal(ns.db.showCrowdControlSparkles, false, toc .. ": preview saves the preference")
+    equal(cellSwitch:GetChecked(), false, toc .. ": Cells follows the preview")
+    wow.Click(cellSwitch)
+    equal(sparkles:GetChecked(), true, toc .. ": preview follows Cells")
+    wow.Click(preview.dispellable)
+    wow.Click(sparkles)
+    equal(cellSwitch:GetChecked(), false, toc .. ": preview updates Cells with the sample on")
+    wow.Click(sparkles)
+    equal(cellSwitch:GetChecked(), true, toc .. ": preview restores the live setting")
+    HC.Settings:Show("Salve", "Layout")
     assert(wow.FindButton("Hide live preview"), toc .. ": and then offers to hide it")
     local dock = ns.Preview.windowDock
     assert(dock and not dock:IsAttached(), toc .. ": preview starts free until dragged near settings")

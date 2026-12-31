@@ -380,6 +380,9 @@ function Preview:CreateSettingsPreview()
     local lockout = windowSwitch(controls, "Lockout",
         "A lockout debuff such as Forbearance, where Show on puts it: a cell, the cooldown bar or both.")
     placeState(lockout, 5)
+    local sparkles = windowSwitch(controls, "Crowd control sparkles",
+        "Turn the corner sparkles on or off here and in play. The gold outline stays visible. Turn on Dispellable debuff to see a sample.")
+    placeState(sparkles, 5, true)
 
     local note = UI.FontString(win, "GameFontHighlightSmall", "muted")
     note:SetPoint("TOPLEFT", WINDOW_PAD, -(WINDOW_HEADER + WINDOW_CONTROLS))
@@ -414,7 +417,7 @@ function Preview:CreateSettingsPreview()
         window = win, viewport = viewport, frame = frame, boxes = boxes, handle = handle,
         note = note, count = count, openWith = openWith, dispellable = dispellable,
         cooldown = cooldown, sweep = sweep, onScreen = onScreen, inFront = inFront,
-        rooted = rooted, lockout = lockout,
+        rooted = rooted, lockout = lockout, sparkles = sparkles,
     }
 
     local function changed()
@@ -439,6 +442,11 @@ function Preview:CreateSettingsPreview()
     dispellable:SetScript("OnClick", function()
         Preview.cellState = Preview.cellState == "DISPELLABLE" and "CLEAR" or "DISPELLABLE"
         changed()
+    end)
+    sparkles:SetScript("OnClick", function()
+        ns.Set("showCrowdControlSparkles", not ns.db.showCrowdControlSparkles)
+        local panel = HC.Settings.pages.Salve
+        if panel then panel.hcRefreshAll() end
     end)
     cooldown:SetScript("OnClick", function()
         Preview.cooldownState = Preview.cooldownState == "COOLDOWN" and "READY" or "COOLDOWN"
@@ -573,6 +581,7 @@ end
 function Preview:RefreshSettingsPreview()
     local preview = self.settingsPreview
     if not (preview and preview.window:IsShown()) then return end
+    preview.sparkles:SetChecked(ns.db.showCrowdControlSparkles)
 
     local count = math.max(1, math.min(MAX_BOXES, tonumber(self.count) or 5))
     local layout = ns.Panel:Layout(count)
