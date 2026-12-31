@@ -489,9 +489,12 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
         for _, sample in ipairs({ ns.Preview.boxes[1], ns.Preview.settingsPreview.boxes[1] }) do
             equal(sample.previewCrowdControl:IsShown(), true, toc .. ": outline stays visible")
             equal(sample.previewFill:IsShown(), true, toc .. ": normal dispel stays visible")
-            equal(#sample.previewSparkles, 4, toc .. ": four preview corners")
-            for _, star in ipairs(sample.previewSparkles) do
-                equal(star:IsShown(), enabled, toc .. ": preview follows sparkle setting")
+            local art = sample.previewSparkles
+            equal(#art.stars, 20, toc .. ": preview uses the live cell's sparkles")
+            equal(art.width, sample:GetWidth(), toc .. ": preview sparkles fit the cell")
+            equal(art.flash:IsShown(), enabled, toc .. ": preview flash follows the setting")
+            for _, star in ipairs(art.stars) do
+                equal(star.texture:IsShown(), enabled, toc .. ": preview follows sparkle setting")
             end
         end
     end

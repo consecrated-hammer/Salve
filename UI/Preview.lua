@@ -141,9 +141,8 @@ local function renderBoxes(boxes, frame, count, layout, state, cooldownState,
 
             if state == "DISPELLABLE" and Preview:NeedsDispel(i, count) then
                 box.previewCrowdControl:SetShown(not showedCrowdControl)
-                for _, star in ipairs(box.previewSparkles) do
-                    star:SetShown(ns.db.showCrowdControlSparkles)
-                end
+                ns.Sparkle.Layout(box.previewSparkles, box:GetWidth(), box:GetHeight())
+                ns.Sparkle.SetShown(box.previewSparkles, ns.db.showCrowdControlSparkles)
                 showedCrowdControl = true
                 local dispelType = types[((i - 1) % #types) + 1]
                 local colour = dispelColour(dispelType)

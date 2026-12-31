@@ -41,6 +41,9 @@ Core\ClickLog.lua
 # needed to give the secure button a spell name.
 Features\Dispel.lua
 
+# Crowd control sparkles, shared by live cells and previews.
+UI\Sparkle.lua
+
 # The engine binding. The heart of the addon.
 Features\AuraBinding.lua
 

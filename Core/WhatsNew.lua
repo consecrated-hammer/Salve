@@ -7,7 +7,7 @@ local addonName, ns = ...
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
     { version = "1.19.0", date = "2027-01-01", items = {
-        { title = "A little sparkle for Fear", text = "A gold border sparkles when you can dispel crowd control. Turn off Crowd control sparkles to keep just the outline. Try it in the preview with Dispellable debuff on.", kind = "new", page = "Salve", tab = "Cells" },
+        { title = "A little sparkle for Fear", text = "Cells glitter when you can dispel crowd control, so a Fear stands out from a slow.", kind = "new", page = "Salve", tab = "Cells" },
     } },
     { version = "1.18.1", date = "2026-12-31", items = {
         { title = "Everyone in line", text = "Attached above or below DandersFrames or EllesmereUI, Salve's cells follow the same order as those frames.", kind = "fix", page = "Position" },

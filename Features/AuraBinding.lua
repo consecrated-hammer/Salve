@@ -600,57 +600,15 @@ local function initializeFrame(box)
     end
 end
 
--- The engine shows and hides this whole button. Build the art once, before
--- the button is sealed, and let the previews use the same artwork.
-function Binding.CreateCrowdControlGlow(frame, sparkle)
-    for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
-        local edge = frame:CreateTexture(nil, "OVERLAY")
-        edge:SetColorTexture(1, 0.79, 0.15, 1)
-        if side == "TOP" or side == "BOTTOM" then
-            edge:SetPoint(side .. "LEFT", frame, side .. "LEFT")
-            edge:SetPoint(side .. "RIGHT", frame, side .. "RIGHT")
-            edge:SetHeight(2)
-        else
-            edge:SetPoint("TOP" .. side, frame, "TOP" .. side)
-            edge:SetPoint("BOTTOM" .. side, frame, "BOTTOM" .. side)
-            edge:SetWidth(2)
-        end
-    end
-
-    if not sparkle then return end
-    local stars = {}
-    for i, corner in ipairs({ "TOPLEFT", "BOTTOMRIGHT", "TOPRIGHT", "BOTTOMLEFT" }) do
-        local star = frame:CreateTexture(nil, "OVERLAY", nil, 1)
-        stars[i] = star
-        star:SetAtlas("AftLevelup-WhiteStarBurst")
-        star:SetBlendMode("ADD")
-        star:SetPoint("CENTER", frame, corner)
-        star:SetSize(12, 12)
-        local twinkle = star:CreateAnimationGroup()
-        twinkle:SetLooping("REPEAT")
-        local flash = twinkle:CreateAnimation("Alpha")
-        flash:SetFromAlpha(0)
-        flash:SetToAlpha(1)
-        flash:SetDuration(0.16)
-        flash:SetStartDelay((i - 1) * 0.4)
-        local fade = twinkle:CreateAnimation("Alpha")
-        fade:SetFromAlpha(1)
-        fade:SetToAlpha(0)
-        fade:SetDuration(0.24)
-        fade:SetStartDelay((i - 1) * 0.4 + 0.16)
-        fade:SetEndDelay((4 - i) * 0.4)
-        twinkle:Play()
-    end
-    return stars
-end
-
 local function attachCrowdControl(container, box)
     local glow = container:AddAuraSlot("salveCrowdControl", ns.DISPELLABLE_FILTER .. "|CROWD_CONTROL", {
         initializeFrame = function(button)
             button:SetMouseClickEnabled(false)
             button:SetMouseMotionEnabled(false)
             button:SetSize(box:GetWidth(), box:GetHeight())
-            Binding.CreateCrowdControlGlow(button, ns.db.showCrowdControlSparkles ~= false)
+            local art = ns.Sparkle.Create(button, box:GetWidth(), box:GetHeight(),
+                ns.db.showCrowdControlSparkles ~= false)
+            ns.Sparkle.BindToAura(art, button)
         end,
     })
     glow:SetAllPoints(box)

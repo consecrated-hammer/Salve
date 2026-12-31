@@ -84,25 +84,30 @@ local function texture()
     local value = {
         SetAllPoints = function() end,
         ClearAllPoints = function() end,
-        SetPoint = function(self, point, _, anchor) self.point, self.anchor = point, anchor end,
+        SetPoint = function(self, point, _, anchor, x, y) self.point, self.anchor, self.x, self.y = point, anchor, x, y end,
         SetSize = function(self, width, height) self.width, self.height = width, height end,
         SetHeight = function() end,
         SetWidth = function() end,
         SetColorTexture = function() end,
         SetAtlas = function(self, atlas) self.atlas = atlas end,
         SetBlendMode = function() end,
+        SetTexture = function() end,
+        SetVertexColor = function() end,
+        SetAlpha = function(self, alpha) self.alpha = alpha end,
         CreateAnimationGroup = function(self)
-            local group = {
-                SetLooping = function(_, mode) self.looping = mode end,
-                CreateAnimation = function()
-                    return {
-                        SetFromAlpha = function() end, SetToAlpha = function() end,
-                        SetDuration = function() end, SetStartDelay = function() end,
-                        SetEndDelay = function() end,
-                    }
-                end,
-                Play = function() self.playing = true end,
-            }
+            local group = { target = self }
+            function group:SetLooping(mode) self.looping = mode end
+            function group:CreateAnimation()
+                local anim = { delay = 0, tail = 0 }
+                for _, name in ipairs({ "SetFromAlpha", "SetToAlpha", "SetScaleFrom", "SetScaleTo", "SetOrder" }) do
+                    anim[name] = function() end
+                end
+                function anim:SetDuration(value) self.duration = value end
+                function anim:SetStartDelay(value) self.delay = value end
+                function anim:SetEndDelay(value) assert(value >= 0); self.tail = value end
+                return anim
+            end
+            function group:Play() self.playing = true end
             return group
         end,
     }
@@ -116,6 +121,10 @@ local function auraButton(slotKey)
         SetMouseClickEnabled = function(self, enabled) self.clicks = enabled end,
         SetMouseMotionEnabled = function(self, enabled) self.motion = enabled end,
         SetSize = function() end,
+        AddAuraShownAnimation = function(self, group)
+            self.shown = self.shown or {}
+            self.shown[#self.shown + 1] = group
+        end,
         GetFrameLevel = function() return 1 end,
         CreateTexture = function(self)
             self.layers = (self.layers or 0) + 1
@@ -175,6 +184,7 @@ CreateFrame = function(frameType)
     return container
 end
 
+assert(loadfile("UI/Sparkle.lua"))("Salve", ns)
 local chunk = assert(loadfile("Features/AuraBinding.lua"))
 chunk("Salve", ns)
 
@@ -215,13 +225,23 @@ local function checkCrowdControl(owner)
     equal(anchoredTo.salveCrowdControl, owner, "glow follows the cell")
     equal(slot.button.clicks, false, "glow passes clicks through")
     equal(slot.button.motion, false, "glow leaves the normal tooltip accessible")
-    equal(slot.button.layers, 8, "four edges and four stars")
-    local corners = {}
-    for i = #createdTextures - 3, #createdTextures do
-        corners[createdTextures[i].anchor] = true
-        equal(createdTextures[i].looping, "REPEAT", "sparkles loop")
-        equal(createdTextures[i].playing, true, "sparkles start during setup")
+    -- Every animation is handed to the game, which plays it as the debuff lands.
+    local corners, loops, glitter = {}, 0, 0
+    for _, group in ipairs(slot.button.shown) do
+        equal(group.playing, nil, "nothing runs on an idle cell")
+        equal(group.target.alpha, 0, "art stays hidden until its turn")
+        if group.looping == "REPEAT" then
+            loops = loops + 1
+            if group.target.anchor ~= "TOPLEFT" or group.target.x == nil then
+                corners[group.target.anchor] = true
+            else
+                glitter = glitter + 1
+            end
+        end
     end
+    equal(loops, 16, "corners and glitter keep going")
+    equal(glitter, 12, "glitter covers the cell")
+    equal(slot.button.layers, 4 + 1 + 4 + 16, "edges, flash, burst and sparkles")
     for _, corner in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
         equal(corners[corner], true, "sparkle at " .. corner)
     end
@@ -234,6 +254,7 @@ equal(capturedSlots.salveCrowdControl, oldGlow, "retarget reuses the glow slot")
 ns.db.showCrowdControlSparkles = false
 equal(ns.Binding:Attach(accepted, "party1"), true, "sparkles can be disabled on an existing cell")
 equal(capturedSlots.salveCrowdControl.button.layers, 4, "only the gold outline remains")
+equal(capturedSlots.salveCrowdControl.button.shown, nil, "no animation without sparkles")
 equal(anchoredTo.salveDispel, accepted, "ordinary dispels stay attached")
 ns.db.showCrowdControlSparkles = true
 equal(ns.Binding:Attach(accepted, "party1"), true, "sparkles can be restored")

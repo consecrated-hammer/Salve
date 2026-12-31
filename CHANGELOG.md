@@ -7,7 +7,7 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-- **A little sparkle for Fear.** A gold border sparkles around anyone you can free from crowd control with a dispel, even when another debuff has already lit their cell. Switch on **Dispellable debuff** in the preview to see it. Turn off **Crowd control sparkles** in the preview or on **Cells** to keep just the gold outline.
+- **A little sparkle for Fear.** Cells glitter when you can dispel crowd control, so a Fear stands out from a slow. Switch it off with **Crowd control sparkles** on **Cells**.
 
 ## [1.18.1] - 2026-12-31
 

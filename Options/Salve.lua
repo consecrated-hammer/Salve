@@ -181,7 +181,7 @@ HC.Settings:NewPage({
                 function() return db.showStacks end,
                 function(value) ns.Set("showStacks", value) end)
             _, cy = O.Check(contents, "Crowd control sparkles",
-                "Twinkle at all four corners when you can dispel crowd control. Turn this off to keep just the gold outline.", cy,
+                "Make the cell glitter when you can dispel crowd control. Turn this off to keep just the gold outline.", cy,
                 function() return db.showCrowdControlSparkles end,
                 function(value) ns.Set("showCrowdControlSparkles", value) end)
             cy = O.Flush(contents, cy)

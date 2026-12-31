@@ -3,7 +3,7 @@
 ## Author: consecrated-hammer
 ## Version: 1.19.0
 ## X-ReleaseDate: 2027-01-01
-## Notes: WoW Forever (Camelot) build using Salve's Mainline backend.
+## Notes: Compact clickable group-dispel panel for WoW Forever.
 ## AllowLoadGameType: camelot
 ## SavedVariables: SalveDB, SalveLearnedDB, SalveClickLog
 ## LoadSavedVariablesFirst: 1
@@ -24,6 +24,7 @@ Setup.lua
 Core\Config.lua
 Core\ClickLog.lua
 Features\Dispel.lua
+UI\Sparkle.lua
 Features\AuraBinding.lua
 Features\Visibility.lua
 Features\Attach.lua
