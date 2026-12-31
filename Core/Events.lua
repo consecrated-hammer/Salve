@@ -248,6 +248,8 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
         if event == "PLAYER_SPECIALIZATION_CHANGED" and ns.Panel and ns.Panel.RefreshRoleBadges then
             ns.Panel:RefreshRoleBadges()
         end
+        -- A host sorting by role or class can reorder its frames.
+        if event == "PLAYER_SPECIALIZATION_CHANGED" and ns.Attach then ns.Attach:HostChanged() end
 
     elseif event == "UNIT_SPELLCAST_SENT" then
         if ns.Lockouts then ns.Lockouts:NoteSent(arg1, arg2, arg3, arg4) end

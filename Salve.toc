@@ -1,7 +1,7 @@
 ## Interface: 120107
 ## Title: Salve
 ## Author: consecrated-hammer
-## Version: 1.18.0
+## Version: 1.18.1
 ## X-ReleaseDate: 2026-12-31
 ## Notes: Compact clickable group-dispel panel built for Midnight's private aura rules.
 ## SavedVariables: SalveDB, SalveLearnedDB, SalveClickLog

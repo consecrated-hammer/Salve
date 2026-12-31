@@ -7,6 +7,11 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-12-31
+
+- **Everyone in line.** Attached above or below DandersFrames or EllesmereUI, Salve's cells follow the same order as those frames.
+- General tweaks. More little scenes in the settings window themes.
+
 ## [1.18.0] - 2026-12-31
 
 - **A salve for sore eyes.** Salve's settings come in twelve themes: Ivy, Moonwell, Stable, Forge, Crypt, Tusk, Castle, Cog, Voodoo, Totem, Zephyr, and Plain for the minimalists. Switch whenever you like from **Theme** at the bottom of the window, or pick **Random** for a new look every time you open it. Your raid cells look the same as ever.

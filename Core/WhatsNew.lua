@@ -6,6 +6,10 @@ local addonName, ns = ...
 -- the lines short and player-facing; details stay in CHANGELOG.md. A `page`
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
+    { version = "1.18.1", date = "2026-12-31", items = {
+        { title = "Everyone in line", text = "Attached above or below DandersFrames or EllesmereUI, Salve's cells follow the same order as those frames.", kind = "fix", page = "Position" },
+        { title = "General tweaks", text = "More little scenes in the settings window themes.", kind = "improved" },
+    } },
     { version = "1.18.0", date = "2026-12-31", items = {
         { title = "A salve for sore eyes", text = "Salve's settings come in twelve themes, from leafy Ivy to gnomish Cog. Pick one from Theme at the bottom of the window, or go Random for a new look every time. Your raid cells look the same as ever.", kind = "new" },
         { title = "Home colours", text = "Your window starts in your race's own theme, such as Moonwell for night elves or Zephyr for Skyborne. Any theme you pick replaces it.", client = "forever", kind = "new" },

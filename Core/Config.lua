@@ -139,7 +139,7 @@ ns.defaults = {
 
     -- Attach the panel to another addon's group frames. LEFT and RIGHT line
     -- each cell up with its member's frame; TOP and BOTTOM keep Salve's grid
-    -- together. The saved `point` is untouched while attached.
+    -- together, filled in the host's order. The saved `point` is untouched while attached.
     attachTo      = "NONE",    -- NONE | DANDERS | ELLESMERE
     attachSide    = "RIGHT",   -- LEFT | RIGHT | TOP | BOTTOM
     attachGap     = 2,

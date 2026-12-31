@@ -218,6 +218,70 @@ local function columns(rects)
     return count
 end
 
+local function rows(rects)
+    local order = {}
+    for i, rect in ipairs(rects) do
+        rect.cy = (rect.top + rect.bottom) / 2
+        order[i] = rect
+    end
+    table.sort(order, function(a, b) return a.cy > b.cy end)
+    local count, last = 0, nil
+    for _, rect in ipairs(order) do
+        if not last or last - rect.cy > COLUMN_TOLERANCE then count = count + 1 end
+        last = rect.cy
+        rect.row = count
+    end
+    return count
+end
+
+-- Unit order for TOP and BOTTOM: the host's frames, read in the direction
+-- Salve's grid fills. Members the host doesn't show (pets, say) follow in the
+-- order they came in. Returns nil when no host frame matches.
+function Attach.OrderUnits(units, rects, layout)
+    local columnCount, rowCount = columns(rects), rows(rects)
+    local vertical = layout.orientation == "VERTICAL"
+    local line = layout.columns or #units
+    local along = vertical and rowCount or columnCount
+    local cross = vertical and columnCount or rowCount
+    -- Raid groups shown as columns, over a grid whose rows hold a group each:
+    -- reading straight across would split every group, so turn the host's
+    -- block on its side and keep each group on one line.
+    local turned = cross > 1 and along ~= line and line % cross == 0
+        and not (line % along == 0 and along >= cross)
+    -- Follow the growth settings so cells sit under their own frames, except
+    -- on an axis where Salve has a single line and growth means nothing.
+    local leftward = not turned and layout.horizontalGrowth == "LEFT" and layout.across ~= 1
+    local upward = not turned and layout.verticalGrowth == "UP" and layout.down ~= 1
+    local byColumn = vertical ~= turned
+
+    local reading = {}
+    for i, rect in ipairs(rects) do reading[i] = rect end
+    table.sort(reading, function(a, b)
+        local column, row = a.column - b.column, a.row - b.row
+        if leftward then column = -column end
+        if upward then row = -row end
+        local first, second = row, column
+        if byColumn then first, second = column, row end
+        if first ~= 0 then return first < 0 end
+        return second < 0
+    end)
+
+    local ordered, placed = {}, {}
+    for _, rect in ipairs(reading) do
+        for i, unit in ipairs(units) do
+            if not placed[i] and sameUnit(rect.unit, unit) then
+                ordered[#ordered + 1], placed[i] = unit, true
+                break
+            end
+        end
+    end
+    if #ordered == 0 then return nil end
+    for i, unit in ipairs(units) do
+        if not placed[i] then ordered[#ordered + 1] = unit end
+    end
+    return ordered
+end
+
 -- Cells for LEFT and RIGHT. `units` is Salve's unit list, matched to host
 -- buttons by unit, or a count (the test panel), which takes host buttons in
 -- reading order. `align` (TOP, CENTER or BOTTOM) lines each cell up with
@@ -382,6 +446,8 @@ function Attach:Plan(units, layout, scale, preview)
         x = (fx - ax) / scale, y = (fy - ay) / scale,
         width = (frameRect.right - frameRect.left) / scale,
         height = (frameRect.top - frameRect.bottom) / scale,
+        -- TOP and BOTTOM: the host's frames, for Attach.OrderUnits.
+        rects = not cells and rects or nil,
     }
     if cells then
         plan.cells = {}

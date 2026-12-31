@@ -302,10 +302,14 @@ function Panel:Rebuild()
     -- Scale first: attaching measures in screen pixels, which depends on it.
     self.frame:SetScale(layout.scale)
 
-    -- Attached beside a host, the host's order wins and cells follow its
-    -- frames by unit. Otherwise Salve's own sort and grid apply.
+    -- Attached to a host, the host's order wins. Beside it, cells follow its
+    -- frames by unit; above or below, Salve's grid fills in the host's order,
+    -- and its own sort only places members the host doesn't show.
     local plan = ns.Attach and ns.Attach:Plan(units, layout, self.frame:GetEffectiveScale())
     if not (plan and plan.cells) and ns.CanDispel() then units = self:SortUnits(units) end
+    if plan and plan.rects then
+        units = ns.Attach.OrderUnits(units, plan.rects, layout) or units
+    end
     if plan and extra and plan.cells and plan.cells[#units] then
         plan.height = plan.height + layout.height + layout.spacing
     end

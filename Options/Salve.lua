@@ -358,7 +358,7 @@ HC.Settings:NewPage({
             y = O.ProfileScope(order, y)
             local sortToggle
             sortToggle, y = O.Dropdown(order, "Sort by",
-                "Group order matches the game. Cells re-sort out of combat; a roster change mid-fight waits until combat ends. Attached left or right, the host's order wins.", y,
+                "Group order matches the game. Cells re-sort out of combat; a roster change mid-fight waits until combat ends. While attached to group frames, the host's order wins.", y,
                 { "GROUP", "ROLE", "NAME" }, { "Group order", "Role", "Name" },
                 function() return db.sortMode end,
                 function(value) ns.Set("sortMode", value) end, 560, 150, 180)

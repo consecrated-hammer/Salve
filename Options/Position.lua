@@ -95,7 +95,7 @@ HC.Settings:NewPage({
     y = -4
     local sideToggle
     sideToggle, y = O.Dropdown(attachDetails, "Attach side",
-        "Left and Right line each cell up with its member's frame, in the host's order. Top and Bottom keep Salve's grid together.", y,
+        "Left and Right line each cell up with its member's frame, in the host's order. Top and Bottom keep Salve's grid together, filled in the host's order.", y,
         { "LEFT", "RIGHT", "TOP", "BOTTOM" }, { "Left", "Right", "Top", "Bottom" },
         function() return db.attachSide end,
         function(value) ns.Set("attachSide", value) end, 560, 150, 180)

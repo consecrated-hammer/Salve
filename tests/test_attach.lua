@@ -118,6 +118,68 @@ stacked = Attach.PlanStacked(partyColumn(party), "TOP", 2, 104, 20, true)
 equal(stacked.bottom, 502, "top sits one gap above the host")
 equal(stacked.right, 200, "rows from the right line up with the host's right edge")
 
+-- ── TOP and BOTTOM: Salve's grid in the host's order ──
+local function gridOf(count, wrap, extra)
+    local grid = { columns = wrap, orientation = "HORIZONTAL", horizontalGrowth = "RIGHT",
+        verticalGrowth = "DOWN" }
+    for key, value in pairs(extra or {}) do grid[key] = value end
+    local long, short = math.min(count, wrap), math.ceil(count / wrap)
+    if grid.orientation == "VERTICAL" then long, short = short, long end
+    grid.across, grid.down = long, short
+    return grid
+end
+local function order(units, rects, grid)
+    local result = Attach.OrderUnits(units, rects, grid)
+    return result and table.concat(result, " ")
+end
+local hostRow = {}
+for i, unit in ipairs({ "party3", "player", "party4", "party1", "party2" }) do
+    -- Half-pixel jitter is still one row.
+    hostRow[i] = rect(100 + (i - 1) * 105, 500 - (i % 2) * 0.5, 100, 40, unit)
+end
+equal(order(party, hostRow, gridOf(5, 5)), "party3 player party4 party1 party2",
+    "a host row is followed left to right")
+equal(order(party, hostRow, gridOf(5, 5, { horizontalGrowth = "LEFT" })),
+    "party2 party1 party4 player party3", "growing left keeps each cell under its frame")
+equal(order(party, hostRow, gridOf(5, 5, { orientation = "VERTICAL", horizontalGrowth = "LEFT" })),
+    "party3 player party4 party1 party2", "one column of cells ignores sideways growth")
+equal(order(party, partyColumn({ "party2", "player", "party1", "party4", "party3" }),
+    gridOf(5, 5, { verticalGrowth = "UP" })), "party2 player party1 party4 party3",
+    "a host column fills one row from the top")
+equal(order({ "player", "party1", "pet", "party2", "party3", "party4", "partypet1" }, hostRow, gridOf(7, 5)),
+    "party3 player party4 party1 party2 pet partypet1", "pets follow the host's members")
+equal(order({ "raid1", "raid2" }, hostRow, gridOf(2, 5)), nil, "no match leaves Salve's own sort")
+
+-- Raids: `groups` lines of five, as host columns or host rows.
+local function raidBlock(groups, asRows)
+    local rects, units = {}, {}
+    for group = 1, groups do
+        for member = 1, 5 do
+            local unit = "raid" .. ((group - 1) * 5 + member)
+            local x, y = group - 1, member - 1
+            if asRows then x, y = y, x end
+            units[#units + 1] = unit
+            rects[#rects + 1] = rect(100 + x * 100, 900 - y * 50, 90, 40, unit)
+        end
+    end
+    return units, rects
+end
+for _, case in ipairs({
+    { 8, false, 5, "raid1 raid2 raid3", "group columns stay whole on rows of five" },
+    { 4, false, 5, "raid1 raid2 raid3", "four group columns stay whole too" },
+    { 2, false, 10, "raid1 raid2 raid3", "two groups to a line stay whole" },
+    { 8, false, 8, "raid1 raid6 raid11", "a grid as wide as the host matches it cell for cell" },
+    { 5, false, 5, "raid1 raid6 raid11", "a square block lines up with the host" },
+    { 8, true, 5, "raid1 raid2 raid3", "group rows stay rows" },
+    { 2, true, 10, "raid1 raid2 raid3", "two group rows share a line whole" },
+}) do
+    local units, rects = raidBlock(case[1], case[2])
+    equal(order(units, rects, gridOf(#units, case[3])):sub(1, #case[4]), case[4], case[5])
+end
+local units, rects = raidBlock(8, false)
+equal(order(units, rects, gridOf(40, 5, { orientation = "VERTICAL" })):sub(1, 17), "raid1 raid2 raid3",
+    "a vertical grid follows group columns")
+
 -- ── Full plan against fake host frames ──
 local layout = {
     width = 20, height = 20, spacing = 1, frameWidth = 104, frameHeight = 20,
@@ -194,6 +256,7 @@ _G.DandersArenaHeader = nil
 ns.db.attachSide = "BOTTOM"
 plan = Attach:Plan(party, layout, 1)
 equal(plan.cells, nil, "bottom keeps Salve's own grid")
+equal(#plan.rects, 5, "bottom hands over the host's frames for ordering")
 equal(plan.point, "TOPLEFT", "bottom hangs Salve's top left")
 equal(plan.anchorPoint, "BOTTOMLEFT", "off the header's bottom left")
 equal(plan.y, -2, "bottom sits one gap under the header")
@@ -211,3 +274,42 @@ equal(plan.cells[1].y, 0, "the self button places the player's cell")
 equal(plan.cells[2].y, -50, "party members follow below")
 
 print("attach tests passed")
+
+-- ── The live panel's rebuild follows the host too ──
+local function nothing() end
+local stub = setmetatable({}, { __index = function(_, key)
+    return key:find("^%u") and nothing or nil -- methods only, not data fields
+end })
+function InCombatLockdown() return false end
+function IsInRaid() return false end
+function IsInGroup() return true end
+function UnitExists() return true end
+date = os.date
+for key, value in pairs({ columns = 5, boxWidth = 20, boxHeight = 20, spacing = 1, scale = 1,
+    orientation = "HORIZONTAL", horizontalGrowth = "RIGHT", verticalGrowth = "DOWN",
+    sortMode = "GROUP", sortSelf = "LAST", attachTo = "DANDERS", attachSide = "TOP",
+    point = { "CENTER", "CENTER", 0, 0 } }) do
+    ns.db[key] = value
+end
+ns.CanDispel = function() return true end
+ns.AppendMonitoredPets = nothing
+ns.Box = { Bind = function(box, unit) box.unit = unit end, Restyle = nothing }
+ns.Binding = { Attach = function() return true end, Park = nothing }
+ns.Visibility, ns.Handle = stub, stub
+assert(loadfile("UI/Panel.lua"))("Salve", ns)
+ns.Panel.frame = setmetatable({ GetEffectiveScale = function() return 1 end }, getmetatable(stub))
+for i = 1, 60 do ns.Panel.boxes[i] = setmetatable({}, getmetatable(stub)) end
+local function shown()
+    local list = {}
+    for i = 1, 5 do list[i] = ns.Panel.boxes[i].unit end
+    return table.concat(list, " ")
+end
+local liveOrder = { "party2", "player", "party4", "party1", "party3" }
+for i, unit in ipairs(liveOrder) do header.kids[i] = frame(100 + (i - 1) * 105, 500, 100, 40, unit) end
+ns.Panel:Rebuild()
+equal(shown(), "party2 player party4 party1 party3", "the live panel takes the host's order")
+ns.db.attachTo = "NONE"
+ns.Panel:Rebuild()
+equal(shown(), "party1 party2 party3 party4 player", "unattached, Salve's own sort applies")
+
+print("attached panel tests passed")
