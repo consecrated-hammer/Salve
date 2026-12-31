@@ -180,6 +180,13 @@ local units, rects = raidBlock(8, false)
 equal(order(units, rects, gridOf(40, 5, { orientation = "VERTICAL" })):sub(1, 17), "raid1 raid2 raid3",
     "a vertical grid follows group columns")
 
+-- A short group leaves no gap: the next group follows straight on.
+units, rects = raidBlock(2, false)
+table.remove(units, 5)
+table.remove(rects, 5)
+equal(order(units, rects, gridOf(9, 5)), "raid1 raid2 raid3 raid4 raid6 raid7 raid8 raid9 raid10",
+    "members stay in group order after a short group")
+
 -- ── Full plan against fake host frames ──
 local layout = {
     width = 20, height = 20, spacing = 1, frameWidth = 104, frameHeight = 20,

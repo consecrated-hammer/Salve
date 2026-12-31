@@ -245,7 +245,8 @@ function Attach.OrderUnits(units, rects, layout)
     local cross = vertical and columnCount or rowCount
     -- Raid groups shown as columns, over a grid whose rows hold a group each:
     -- reading straight across would split every group, so turn the host's
-    -- block on its side and keep each group on one line.
+    -- block on its side and run one group after another. The grid has no
+    -- gaps, so after a group that isn't full the next one starts on its line.
     local turned = cross > 1 and along ~= line and line % cross == 0
         and not (line % along == 0 and along >= cross)
     -- Follow the growth settings so cells sit under their own frames, except
