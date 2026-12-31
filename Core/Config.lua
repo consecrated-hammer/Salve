@@ -49,6 +49,7 @@ ns.defaults = {
     -- Blizzard draws this itself from private aura data. It is not an aura
     -- inspection by Salve, and defaults on for the familiar DF-style marker.
     showDispelTypeIcon = true,
+    showCrowdControlSparkles = true,
     dispelTypeIconSize = 20,
     dispelTypeIconPosition = "BOTTOMLEFT",
     -- Which mouse button cures the debuff on a lit cell: L, R, sL, cR...
@@ -266,7 +267,7 @@ local function normalizePreferences(db)
     end
     for _, key in ipairs({ "showNames", "showBorders", "showTooltip", "tooltipUnitInfo", "tooltipActions",
         "tooltipSpellDescriptions", "tooltipDebuff", "showDispelTypeIcon", "showClickCue", "showStacks", "useClassColours",
-        "showWhenClean", "hideIdleCells", "showHandle", "bindingsCustom", "clickAuditEnabled", "unitSecrecyLog", "extraCellSkipGroup",
+        "showCrowdControlSparkles", "showWhenClean", "hideIdleCells", "showHandle", "bindingsCustom", "clickAuditEnabled", "unitSecrecyLog", "extraCellSkipGroup",
         "showOwnPet", "showPartyPets",
         "soundEnabled", "dispelSoundEnabled", "learnedDispelSounds", "quieterInGroups", "movementSoundEnabled", "movementTextNotification",
         "movementAlertsEnabled", "inferredSlowAlertsEnabled",
@@ -592,6 +593,7 @@ local GEOMETRY = {
     attachTo = true, attachSide = true, attachGap = true,
     attachAlign = true, attachOffsetY = true,
     bindings = true, escapes = true,
+    showCrowdControlSparkles = true,
     showDispelTypeIcon = true,
     dispelTypeIconSize = true, dispelTypeIconPosition = true,
     showClickCue = true, clickCuePosition = true, clickCueSize = true,

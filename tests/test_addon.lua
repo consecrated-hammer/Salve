@@ -324,6 +324,9 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     ns.Set("boxWidth", 70)
     ns.Set("nameFontSize", 18)
     HC.Settings:Show("Salve", "Cells")
+    equal(ns.db.showCrowdControlSparkles, true, toc .. ": sparkles default on")
+    clickText("Crowd control sparkles")
+    equal(ns.db.showCrowdControlSparkles, false, toc .. ": sparkles have their own setting")
     wow.Click(wow.FindButton("Reset cells"))
     equal(ns.db.showBorders, false, toc .. ": cell reset waits for confirmation")
     wow.Click(HC.Dialog.frame.cancel)
@@ -332,6 +335,7 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     wow.Click(ns.HammerCore.Dialog.frame.accept)
     equal(ns.db.showTooltip, false, toc .. ": Reset cells leaves tooltip preference alone")
     equal(ns.db.showBorders, true, toc .. ": Reset cells restores borders")
+    equal(ns.db.showCrowdControlSparkles, true, toc .. ": Reset cells restores sparkles")
     equal(box.border.alpha, 1, toc .. ": Reset cells restores live outline")
     equal(ns.db.boxWidth, 70, toc .. ": Reset cells leaves Layout alone")
     equal(ns.db.nameFontSize, 18, toc .. ": and Text")
@@ -455,6 +459,17 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
         equal(sample.previewStack.text, "2", toc .. ": solo preview displays stacks")
         equal(sample.previewClickCue.text, "L", toc .. ": preview displays the click hint")
         equal(sample.previewClickCue:GetPoint(), "TOPRIGHT", toc .. ": preview uses the hint position")
+    end
+    for _, enabled in ipairs({ false, true }) do
+        ns.Set("showCrowdControlSparkles", enabled)
+        for _, sample in ipairs({ ns.Preview.boxes[1], ns.Preview.settingsPreview.boxes[1] }) do
+            equal(sample.previewCrowdControl:IsShown(), true, toc .. ": outline stays visible")
+            equal(sample.previewFill:IsShown(), true, toc .. ": normal dispel stays visible")
+            equal(#sample.previewSparkles, 4, toc .. ": four preview corners")
+            for _, star in ipairs(sample.previewSparkles) do
+                equal(star:IsShown(), enabled, toc .. ": preview follows sparkle setting")
+            end
+        end
     end
     ns.Preview.cellState = "CLEAR"
     ns.Preview:Refresh()

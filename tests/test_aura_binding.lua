@@ -84,7 +84,7 @@ local function texture()
     local value = {
         SetAllPoints = function() end,
         ClearAllPoints = function() end,
-        SetPoint = function(self, point) self.point = point end,
+        SetPoint = function(self, point, _, anchor) self.point, self.anchor = point, anchor end,
         SetSize = function(self, width, height) self.width, self.height = width, height end,
         SetHeight = function() end,
         SetWidth = function() end,
@@ -215,16 +215,29 @@ local function checkCrowdControl(owner)
     equal(anchoredTo.salveCrowdControl, owner, "glow follows the cell")
     equal(slot.button.clicks, false, "glow passes clicks through")
     equal(slot.button.motion, false, "glow leaves the normal tooltip accessible")
-    equal(slot.button.layers, 7, "four edges and three stars")
-    for i = #createdTextures - 2, #createdTextures do
+    equal(slot.button.layers, 8, "four edges and four stars")
+    local corners = {}
+    for i = #createdTextures - 3, #createdTextures do
+        corners[createdTextures[i].anchor] = true
         equal(createdTextures[i].looping, "REPEAT", "sparkles loop")
         equal(createdTextures[i].playing, true, "sparkles start during setup")
+    end
+    for _, corner in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
+        equal(corners[corner], true, "sparkle at " .. corner)
     end
 end
 checkCrowdControl(accepted)
 local oldGlow = capturedSlots.salveCrowdControl
+local oldContainer = accepted.auraContainer
 equal(ns.Binding:Attach(accepted, "party1"), true, "retarget succeeds")
 equal(capturedSlots.salveCrowdControl, oldGlow, "retarget reuses the glow slot")
+ns.db.showCrowdControlSparkles = false
+equal(ns.Binding:Attach(accepted, "party1"), true, "sparkles can be disabled on an existing cell")
+equal(capturedSlots.salveCrowdControl.button.layers, 4, "only the gold outline remains")
+equal(anchoredTo.salveDispel, accepted, "ordinary dispels stay attached")
+ns.db.showCrowdControlSparkles = true
+equal(ns.Binding:Attach(accepted, "party1"), true, "sparkles can be restored")
+equal(accepted.auraContainer, oldContainer, "restoring sparkles reuses the original container")
 equal(capturedOptions.style, 2,
     "native dispel-type badge uses Blizzard's Icon renderer")
 equal(capturedDispelOptions[#capturedDispelOptions - 1].showIcon, false,

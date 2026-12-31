@@ -602,7 +602,7 @@ end
 
 -- The engine shows and hides this whole button. Build the art once, before
 -- the button is sealed, and let the previews use the same artwork.
-function Binding.CreateCrowdControlGlow(frame)
+function Binding.CreateCrowdControlGlow(frame, sparkle)
     for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
         local edge = frame:CreateTexture(nil, "OVERLAY")
         edge:SetColorTexture(1, 0.79, 0.15, 1)
@@ -617,8 +617,11 @@ function Binding.CreateCrowdControlGlow(frame)
         end
     end
 
-    for i, corner in ipairs({ "TOPLEFT", "BOTTOMRIGHT", "TOPRIGHT" }) do
+    if not sparkle then return end
+    local stars = {}
+    for i, corner in ipairs({ "TOPLEFT", "BOTTOMRIGHT", "TOPRIGHT", "BOTTOMLEFT" }) do
         local star = frame:CreateTexture(nil, "OVERLAY", nil, 1)
+        stars[i] = star
         star:SetAtlas("AftLevelup-WhiteStarBurst")
         star:SetBlendMode("ADD")
         star:SetPoint("CENTER", frame, corner)
@@ -635,9 +638,10 @@ function Binding.CreateCrowdControlGlow(frame)
         fade:SetToAlpha(0)
         fade:SetDuration(0.24)
         fade:SetStartDelay((i - 1) * 0.4 + 0.16)
-        fade:SetEndDelay((3 - i) * 0.4)
+        fade:SetEndDelay((4 - i) * 0.4)
         twinkle:Play()
     end
+    return stars
 end
 
 local function attachCrowdControl(container, box)
@@ -646,7 +650,7 @@ local function attachCrowdControl(container, box)
             button:SetMouseClickEnabled(false)
             button:SetMouseMotionEnabled(false)
             button:SetSize(box:GetWidth(), box:GetHeight())
-            Binding.CreateCrowdControlGlow(button)
+            Binding.CreateCrowdControlGlow(button, ns.db.showCrowdControlSparkles ~= false)
         end,
     })
     glow:SetAllPoints(box)
@@ -723,6 +727,7 @@ function Binding:Attach(box, unit)
     local sig = table.concat({
         tostring(ns.db.showStacks), ns.db.boxWidth, ns.db.boxHeight,
         tostring(ns.db.showDispelTypeIcon ~= false),
+        tostring(ns.db.showCrowdControlSparkles ~= false),
         dispelIconSize(), dispelIconPosition(),
         dispelTypeSignature(),
         clickCueSignature(),

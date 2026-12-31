@@ -141,6 +141,9 @@ local function renderBoxes(boxes, frame, count, layout, state, cooldownState,
 
             if state == "DISPELLABLE" and Preview:NeedsDispel(i, count) then
                 box.previewCrowdControl:SetShown(not showedCrowdControl)
+                for _, star in ipairs(box.previewSparkles) do
+                    star:SetShown(ns.db.showCrowdControlSparkles)
+                end
                 showedCrowdControl = true
                 local dispelType = types[((i - 1) % #types) + 1]
                 local colour = dispelColour(dispelType)
@@ -363,7 +366,7 @@ function Preview:CreateSettingsPreview()
     statesLabel:SetText("Preview options")
     local function placeState(control, row, right) place(control, row, right, 18) end
     local dispellable = windowSwitch(controls, "Dispellable debuff",
-        "The first lit cell sparkles for dispellable crowd control. Other lit cells show ordinary debuffs.")
+        "The first lit cell shows the gold outline for dispellable crowd control. Other lit cells show ordinary debuffs.")
     placeState(dispellable, 3)
     local cooldown = windowSwitch(controls, "Dispel on cooldown",
         "Your dispel cooling down: the sweep and countdown on every cell and the cooldown bar.")

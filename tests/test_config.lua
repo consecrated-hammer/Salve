@@ -61,8 +61,10 @@ equal(ns.db.showPartyPets, false, "saved party pet opt-out survives reload")
 ns.Sound.RequestRefresh, ns.RequestRebuildSoon = nil, originalRebuildSoon
 
 ns.Set("showBorders", false)
+ns.Set("showCrowdControlSparkles", false)
 ns.InitConfig()
 equal(ns.db.showBorders, false, "hidden borders survive config reload")
+equal(ns.db.showCrowdControlSparkles, false, "sparkle opt-out survives config reload")
 equal(ns.db.tooltipUnitInfo, false, "default Blizzard unit tooltip defaults off")
 equal(ns.db.showDispelTypeIcon, true, "native dispel-type icon defaults on")
 equal(ns.db.dispelTypeIconSize, 20, "native dispel-type icon defaults to 20 pixels")
