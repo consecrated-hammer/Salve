@@ -129,6 +129,7 @@ local function renderBoxes(boxes, frame, count, layout, state, cooldownState,
     local lockoutSample = Preview:SampleLockout()
     local rootedSpell = Preview:SampleRootedSpell()
     local clickCues = ns.db.showClickCue and ns.Bindings and ns.Bindings:CueLetters()
+    local showedCrowdControl = false
     for i, box in ipairs(boxes) do
         if i <= count then
             if cells then
@@ -139,6 +140,8 @@ local function renderBoxes(boxes, frame, count, layout, state, cooldownState,
             ns.Box.RestylePreview(box, roster[i].name, roster[i].class, roster[i].role, roster[i].marker)
 
             if state == "DISPELLABLE" and Preview:NeedsDispel(i, count) then
+                box.previewCrowdControl:SetShown(not showedCrowdControl)
+                showedCrowdControl = true
                 local dispelType = types[((i - 1) % #types) + 1]
                 local colour = dispelColour(dispelType)
                 box.previewFill:SetColorTexture(colour.r, colour.g, colour.b, 1)
@@ -168,6 +171,7 @@ local function renderBoxes(boxes, frame, count, layout, state, cooldownState,
                 if cue ~= "" then ns.Binding.StyleClickCue(box.previewClickCue, box) end
                 box.previewClickCue:SetText(cue)
             else
+                box.previewCrowdControl:Hide()
                 box.previewFill:Hide()
                 box.previewStack:SetText("")
                 box.previewDispelIcon:Hide()
@@ -359,7 +363,7 @@ function Preview:CreateSettingsPreview()
     statesLabel:SetText("Preview options")
     local function placeState(control, row, right) place(control, row, right, 18) end
     local dispellable = windowSwitch(controls, "Dispellable debuff",
-        "One or two cells with a debuff you can dispel: colour, type icon and stacks.")
+        "The first lit cell sparkles for dispellable crowd control. Other lit cells show ordinary debuffs.")
     placeState(dispellable, 3)
     local cooldown = windowSwitch(controls, "Dispel on cooldown",
         "Your dispel cooling down: the sweep and countdown on every cell and the cooldown bar.")

@@ -448,6 +448,7 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     ns.Preview:RefreshSettingsPreview()
     for _, sample in ipairs({ ns.Preview.boxes[1], ns.Preview.settingsPreview.boxes[1] }) do
         equal(sample.previewDispelIcon:IsShown(), true, toc .. ": preview displays icon")
+        equal(sample.previewCrowdControl:IsShown(), true, toc .. ": solo preview sparkles")
         equal(sample.previewDispelIcon.width, 37, toc .. ": preview uses icon size")
         equal(sample.previewDispelIcon:GetPoint(), "TOPRIGHT", toc .. ": preview uses icon position")
         equal(sample.previewDispelIcon.texture, 134400, toc .. ": missing atlas uses visible fallback")
@@ -455,6 +456,13 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
         equal(sample.previewClickCue.text, "L", toc .. ": preview displays the click hint")
         equal(sample.previewClickCue:GetPoint(), "TOPRIGHT", toc .. ": preview uses the hint position")
     end
+    ns.Preview.cellState = "CLEAR"
+    ns.Preview:Refresh()
+    ns.Preview:RefreshSettingsPreview()
+    for _, sample in ipairs({ ns.Preview.boxes[1], ns.Preview.settingsPreview.boxes[1] }) do
+        equal(sample.previewCrowdControl:IsShown(), false, toc .. ": clearing dispels hides the glow")
+    end
+    ns.Preview.cellState = "DISPELLABLE"
     ns.Set("showClickCue", false)
     ns.Preview:Refresh()
     ns.Preview:RefreshSettingsPreview()

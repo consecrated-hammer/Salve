@@ -435,6 +435,9 @@ function Binding:Report()
     if self.lastFailure then
         ns.Print("  |cffff4444last attach failure:|r " .. self.lastFailure)
     end
+    if self.crowdControlFailure then
+        ns.Print("  |cffff4444crowd control glow:|r " .. self.crowdControlFailure)
+    end
     -- ☠ Escape pipes in case the filter gains multiple tokens again. "|" opens
     --   a colour escape in WoW chat markup and can corrupt the diagnostic.
     ns.Print("  filter: " .. ns.DISPELLABLE_FILTER:gsub("|", "||"))
@@ -595,6 +598,58 @@ local function initializeFrame(box)
             Binding.boundCount = Binding.boundCount + 1
         end
     end
+end
+
+-- The engine shows and hides this whole button. Build the art once, before
+-- the button is sealed, and let the previews use the same artwork.
+function Binding.CreateCrowdControlGlow(frame)
+    for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+        local edge = frame:CreateTexture(nil, "OVERLAY")
+        edge:SetColorTexture(1, 0.79, 0.15, 1)
+        if side == "TOP" or side == "BOTTOM" then
+            edge:SetPoint(side .. "LEFT", frame, side .. "LEFT")
+            edge:SetPoint(side .. "RIGHT", frame, side .. "RIGHT")
+            edge:SetHeight(2)
+        else
+            edge:SetPoint("TOP" .. side, frame, "TOP" .. side)
+            edge:SetPoint("BOTTOM" .. side, frame, "BOTTOM" .. side)
+            edge:SetWidth(2)
+        end
+    end
+
+    for i, corner in ipairs({ "TOPLEFT", "BOTTOMRIGHT", "TOPRIGHT" }) do
+        local star = frame:CreateTexture(nil, "OVERLAY", nil, 1)
+        star:SetAtlas("AftLevelup-WhiteStarBurst")
+        star:SetBlendMode("ADD")
+        star:SetPoint("CENTER", frame, corner)
+        star:SetSize(12, 12)
+        local twinkle = star:CreateAnimationGroup()
+        twinkle:SetLooping("REPEAT")
+        local flash = twinkle:CreateAnimation("Alpha")
+        flash:SetFromAlpha(0)
+        flash:SetToAlpha(1)
+        flash:SetDuration(0.16)
+        flash:SetStartDelay((i - 1) * 0.4)
+        local fade = twinkle:CreateAnimation("Alpha")
+        fade:SetFromAlpha(1)
+        fade:SetToAlpha(0)
+        fade:SetDuration(0.24)
+        fade:SetStartDelay((i - 1) * 0.4 + 0.16)
+        fade:SetEndDelay((3 - i) * 0.4)
+        twinkle:Play()
+    end
+end
+
+local function attachCrowdControl(container, box)
+    local glow = container:AddAuraSlot("salveCrowdControl", ns.DISPELLABLE_FILTER .. "|CROWD_CONTROL", {
+        initializeFrame = function(button)
+            button:SetMouseClickEnabled(false)
+            button:SetMouseMotionEnabled(false)
+            button:SetSize(box:GetWidth(), box:GetHeight())
+            Binding.CreateCrowdControlGlow(button)
+        end,
+    })
+    glow:SetAllPoints(box)
 end
 
 -- An L or R has most of its ink on the left of its own box, about 7% of its
@@ -821,6 +876,11 @@ function Binding:Attach(box, unit)
         self.lastFailure = "AddAuraSlot button could not be anchored to its box"
         return restoreFallback(self.lastFailure)
     end
+
+    -- A second slot can light up even if the normal slot picked a slow.
+    -- A client rejecting the extra filter must still get the original prompt.
+    local glowOK, glowError = pcall(attachCrowdControl, c, box)
+    if not glowOK then self.crowdControlFailure = tostring(glowError) end
 
     -- Camelot evaluates event registration against the declared slot content,
     -- so bind only after the slot is complete. Retail already bound above.
