@@ -6,6 +6,9 @@ local addonName, ns = ...
 -- the lines short and player-facing; details stay in CHANGELOG.md. A `page`
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
+    { version = "1.19.0", date = "2027-01-01", items = {
+        { title = "A little sparkle for Fear", text = "Cells glitter when you can dispel crowd control, so a Fear stands out from a slow.", kind = "new", page = "Salve", tab = "Cells" },
+    } },
     { version = "1.18.1", date = "2026-12-31", items = {
         { title = "Everyone in line", text = "Attached above or below DandersFrames or EllesmereUI, Salve's cells follow the same order as those frames.", kind = "fix", page = "Position" },
         { title = "General tweaks", text = "More little scenes in the settings window themes.", kind = "improved" },

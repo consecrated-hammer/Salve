@@ -435,6 +435,9 @@ function Binding:Report()
     if self.lastFailure then
         ns.Print("  |cffff4444last attach failure:|r " .. self.lastFailure)
     end
+    if self.crowdControlFailure then
+        ns.Print("  |cffff4444crowd control glow:|r " .. self.crowdControlFailure)
+    end
     -- ☠ Escape pipes in case the filter gains multiple tokens again. "|" opens
     --   a colour escape in WoW chat markup and can corrupt the diagnostic.
     ns.Print("  filter: " .. ns.DISPELLABLE_FILTER:gsub("|", "||"))
@@ -597,6 +600,20 @@ local function initializeFrame(box)
     end
 end
 
+local function attachCrowdControl(container, box)
+    local glow = container:AddAuraSlot("salveCrowdControl", ns.DISPELLABLE_FILTER .. "|CROWD_CONTROL", {
+        initializeFrame = function(button)
+            button:SetMouseClickEnabled(false)
+            button:SetMouseMotionEnabled(false)
+            button:SetSize(box:GetWidth(), box:GetHeight())
+            local art = ns.Sparkle.Create(button, box:GetWidth(), box:GetHeight(),
+                ns.db.showCrowdControlSparkles ~= false)
+            ns.Sparkle.BindToAura(art, button)
+        end,
+    })
+    glow:SetAllPoints(box)
+end
+
 -- An L or R has most of its ink on the left of its own box, about 7% of its
 -- height in the game's font, so centring the box leaves it looking off. The
 -- engine picks the letter, so this only applies when they're all L or R.
@@ -668,6 +685,7 @@ function Binding:Attach(box, unit)
     local sig = table.concat({
         tostring(ns.db.showStacks), ns.db.boxWidth, ns.db.boxHeight,
         tostring(ns.db.showDispelTypeIcon ~= false),
+        tostring(ns.db.showCrowdControlSparkles ~= false),
         dispelIconSize(), dispelIconPosition(),
         dispelTypeSignature(),
         clickCueSignature(),
@@ -821,6 +839,11 @@ function Binding:Attach(box, unit)
         self.lastFailure = "AddAuraSlot button could not be anchored to its box"
         return restoreFallback(self.lastFailure)
     end
+
+    -- A second slot can light up even if the normal slot picked a slow.
+    -- A client rejecting the extra filter must still get the original prompt.
+    local glowOK, glowError = pcall(attachCrowdControl, c, box)
+    if not glowOK then self.crowdControlFailure = tostring(glowError) end
 
     -- Camelot evaluates event registration against the declared slot content,
     -- so bind only after the slot is complete. Retail already bound above.

@@ -56,6 +56,7 @@ local movementCooldownDurationObject = {}
 local appliedMovementDuration
 local movementDispelTextureBinds = 0
 local createdTextures = {}
+local rejectCrowdControl = false
 local auraContainerLoads = 0
 local auraContainerLoaded = false
 local latestContainerCalls = {}
@@ -83,11 +84,32 @@ local function texture()
     local value = {
         SetAllPoints = function() end,
         ClearAllPoints = function() end,
-        SetPoint = function(self, point) self.point = point end,
+        SetPoint = function(self, point, _, anchor, x, y) self.point, self.anchor, self.x, self.y = point, anchor, x, y end,
         SetSize = function(self, width, height) self.width, self.height = width, height end,
         SetHeight = function() end,
         SetWidth = function() end,
         SetColorTexture = function() end,
+        SetAtlas = function(self, atlas) self.atlas = atlas end,
+        SetBlendMode = function() end,
+        SetTexture = function() end,
+        SetVertexColor = function() end,
+        SetAlpha = function(self, alpha) self.alpha = alpha end,
+        CreateAnimationGroup = function(self)
+            local group = { target = self }
+            function group:SetLooping(mode) self.looping = mode end
+            function group:CreateAnimation()
+                local anim = { delay = 0, tail = 0 }
+                for _, name in ipairs({ "SetFromAlpha", "SetToAlpha", "SetScaleFrom", "SetScaleTo", "SetOrder" }) do
+                    anim[name] = function() end
+                end
+                function anim:SetDuration(value) self.duration = value end
+                function anim:SetStartDelay(value) self.delay = value end
+                function anim:SetEndDelay(value) assert(value >= 0); self.tail = value end
+                return anim
+            end
+            function group:Play() self.playing = true end
+            return group
+        end,
     }
     createdTextures[#createdTextures + 1] = value
     return value
@@ -96,11 +118,20 @@ end
 local function auraButton(slotKey)
     return {
         SetAllPoints = function(_, owner) anchoredTo[slotKey] = owner end,
-        SetMouseClickEnabled = function() end,
-        SetMouseMotionEnabled = function() end,
+        SetMouseClickEnabled = function(self, enabled) self.clicks = enabled end,
+        SetMouseMotionEnabled = function(self, enabled) self.motion = enabled end,
         SetSize = function() end,
+        AddAuraShownAnimation = function(self, group)
+            self.shown = self.shown or {}
+            self.shown[#self.shown + 1] = group
+        end,
         GetFrameLevel = function() return 1 end,
-        CreateTexture = function() return texture() end,
+        CreateTexture = function(self)
+            self.layers = (self.layers or 0) + 1
+            local art = texture()
+            if slotKey == "salveDispel" then self.badge = art end
+            return art
+        end,
         CreateFontString = function()
             cueText = {
                 ClearAllPoints = function() end, SetTextColor = function() end,
@@ -140,17 +171,20 @@ CreateFrame = function(frameType)
     function container:UpdateAllAuras() end
     function container:AddAuraGroup() end
     function container:AddAuraSlot(slotKey, filter, options)
+        if slotKey == "salveCrowdControl" and rejectCrowdControl then error("unsupported filter") end
         calls[#calls + 1] = "slot"
         capturedFilter = filter
         capturedSlotOptions = options
         capturedSlots[slotKey] = { filter = filter, options = options }
         local button = auraButton(slotKey)
+        capturedSlots[slotKey].button = button
         options.initializeFrame(button)
         return button
     end
     return container
 end
 
+assert(loadfile("UI/Sparkle.lua"))("Salve", ns)
 local chunk = assert(loadfile("Features/AuraBinding.lua"))
 chunk("Salve", ns)
 
@@ -184,13 +218,54 @@ equal(capturedSlots.salveDispel.filter, "HARMFUL|RAID_PLAYER_DISPELLABLE",
     "dispel slot requires Blizzard's per-character dispellable classification")
 equal(capturedSlots.salveDispel.options.candidateFilters, nil,
     "normal dispel slot relies on Blizzard's by-me classification")
+local function checkCrowdControl(owner)
+    local slot = assert(capturedSlots.salveCrowdControl, "missing crowd control slot")
+    equal(slot.filter, ns.DISPELLABLE_FILTER .. "|CROWD_CONTROL", "only dispellable crowd control")
+    equal(slot.options.candidateFilters, nil, "no spell identity filters")
+    equal(anchoredTo.salveCrowdControl, owner, "glow follows the cell")
+    equal(slot.button.clicks, false, "glow passes clicks through")
+    equal(slot.button.motion, false, "glow leaves the normal tooltip accessible")
+    -- Every animation is handed to the game, which plays it as the debuff lands.
+    local corners, loops, glitter = {}, 0, 0
+    for _, group in ipairs(slot.button.shown) do
+        equal(group.playing, nil, "nothing runs on an idle cell")
+        equal(group.target.alpha, 0, "art stays hidden until its turn")
+        if group.looping == "REPEAT" then
+            loops = loops + 1
+            if group.target.anchor ~= "TOPLEFT" or group.target.x == nil then
+                corners[group.target.anchor] = true
+            else
+                glitter = glitter + 1
+            end
+        end
+    end
+    equal(loops, 16, "corners and glitter keep going")
+    equal(glitter, 12, "glitter covers the cell")
+    equal(slot.button.layers, 4 + 1 + 4 + 16, "edges, flash, burst and sparkles")
+    for _, corner in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
+        equal(corners[corner], true, "sparkle at " .. corner)
+    end
+end
+checkCrowdControl(accepted)
+local oldGlow = capturedSlots.salveCrowdControl
+local oldContainer = accepted.auraContainer
+equal(ns.Binding:Attach(accepted, "party1"), true, "retarget succeeds")
+equal(capturedSlots.salveCrowdControl, oldGlow, "retarget reuses the glow slot")
+ns.db.showCrowdControlSparkles = false
+equal(ns.Binding:Attach(accepted, "party1"), true, "sparkles can be disabled on an existing cell")
+equal(capturedSlots.salveCrowdControl.button.layers, 4, "only the gold outline remains")
+equal(capturedSlots.salveCrowdControl.button.shown, nil, "no animation without sparkles")
+equal(anchoredTo.salveDispel, accepted, "ordinary dispels stay attached")
+ns.db.showCrowdControlSparkles = true
+equal(ns.Binding:Attach(accepted, "party1"), true, "sparkles can be restored")
+equal(accepted.auraContainer, oldContainer, "restoring sparkles reuses the original container")
 equal(capturedOptions.style, 2,
     "native dispel-type badge uses Blizzard's Icon renderer")
 equal(capturedDispelOptions[#capturedDispelOptions - 1].showIcon, false,
     "colour fill never draws Blizzard's default dispel glyph")
-equal(createdTextures[#createdTextures].width, 20,
+equal(capturedSlots.salveDispel.button.badge.width, 20,
     "native dispel badge is created at its configured size")
-equal(createdTextures[#createdTextures].point, "BOTTOMLEFT",
+equal(capturedSlots.salveDispel.button.badge.point, "BOTTOMLEFT",
     "native dispel badge is created at its configured position")
 equal(capturedSlots.salveMovement, nil,
     "movement slot fails dark because spell-ID filtering is identity-gated")
@@ -208,6 +283,12 @@ for index, call in ipairs(latestContainerCalls) do
     if call == "unit" then unitIndex = index end
 end
 equal(slotIndex < unitIndex, true, "Camelot declares the aura slot before binding its unit")
+checkCrowdControl(camelot)
+rejectCrowdControl = true
+local fallback = box()
+equal(ns.Binding:Attach(fallback, "player"), true, "unsupported CC leaves the normal dispel active")
+equal(anchoredTo.salveDispel, fallback, "normal slot still anchored")
+rejectCrowdControl = false
 ns.isCamelot = nil
 
 UnitIsUnit = function(left, right) return left == "raid2" and right == "player" end

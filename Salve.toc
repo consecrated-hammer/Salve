@@ -1,8 +1,8 @@
 ## Interface: 120107
 ## Title: Salve
 ## Author: consecrated-hammer
-## Version: 1.18.1
-## X-ReleaseDate: 2026-12-31
+## Version: 1.19.0
+## X-ReleaseDate: 2027-01-01
 ## Notes: Compact clickable group-dispel panel built for Midnight's private aura rules.
 ## SavedVariables: SalveDB, SalveLearnedDB, SalveClickLog
 ## LoadSavedVariablesFirst: 1
@@ -40,6 +40,9 @@ Core\ClickLog.lua
 # What to cast. Detection is Blizzard's job (the aura filter); this is only
 # needed to give the secure button a spell name.
 Features\Dispel.lua
+
+# Crowd control sparkles, shared by live cells and previews.
+UI\Sparkle.lua
 
 # The engine binding. The heart of the addon.
 Features\AuraBinding.lua

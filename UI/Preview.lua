@@ -129,6 +129,7 @@ local function renderBoxes(boxes, frame, count, layout, state, cooldownState,
     local lockoutSample = Preview:SampleLockout()
     local rootedSpell = Preview:SampleRootedSpell()
     local clickCues = ns.db.showClickCue and ns.Bindings and ns.Bindings:CueLetters()
+    local showedCrowdControl = false
     for i, box in ipairs(boxes) do
         if i <= count then
             if cells then
@@ -139,6 +140,10 @@ local function renderBoxes(boxes, frame, count, layout, state, cooldownState,
             ns.Box.RestylePreview(box, roster[i].name, roster[i].class, roster[i].role, roster[i].marker)
 
             if state == "DISPELLABLE" and Preview:NeedsDispel(i, count) then
+                box.previewCrowdControl:SetShown(not showedCrowdControl)
+                ns.Sparkle.Layout(box.previewSparkles, box:GetWidth(), box:GetHeight())
+                ns.Sparkle.SetShown(box.previewSparkles, ns.db.showCrowdControlSparkles)
+                showedCrowdControl = true
                 local dispelType = types[((i - 1) % #types) + 1]
                 local colour = dispelColour(dispelType)
                 box.previewFill:SetColorTexture(colour.r, colour.g, colour.b, 1)
@@ -168,6 +173,7 @@ local function renderBoxes(boxes, frame, count, layout, state, cooldownState,
                 if cue ~= "" then ns.Binding.StyleClickCue(box.previewClickCue, box) end
                 box.previewClickCue:SetText(cue)
             else
+                box.previewCrowdControl:Hide()
                 box.previewFill:Hide()
                 box.previewStack:SetText("")
                 box.previewDispelIcon:Hide()
@@ -359,7 +365,7 @@ function Preview:CreateSettingsPreview()
     statesLabel:SetText("Preview options")
     local function placeState(control, row, right) place(control, row, right, 18) end
     local dispellable = windowSwitch(controls, "Dispellable debuff",
-        "One or two cells with a debuff you can dispel: colour, type icon and stacks.")
+        "The first lit cell shows the gold outline for dispellable crowd control. Other lit cells show ordinary debuffs.")
     placeState(dispellable, 3)
     local cooldown = windowSwitch(controls, "Dispel on cooldown",
         "Your dispel cooling down: the sweep and countdown on every cell and the cooldown bar.")
@@ -373,6 +379,9 @@ function Preview:CreateSettingsPreview()
     local lockout = windowSwitch(controls, "Lockout",
         "A lockout debuff such as Forbearance, where Show on puts it: a cell, the cooldown bar or both.")
     placeState(lockout, 5)
+    local sparkles = windowSwitch(controls, "Crowd control sparkles",
+        "Turn the corner sparkles on or off here and in play. The gold outline stays visible. Turn on Dispellable debuff to see a sample.")
+    placeState(sparkles, 5, true)
 
     local note = UI.FontString(win, "GameFontHighlightSmall", "muted")
     note:SetPoint("TOPLEFT", WINDOW_PAD, -(WINDOW_HEADER + WINDOW_CONTROLS))
@@ -407,7 +416,7 @@ function Preview:CreateSettingsPreview()
         window = win, viewport = viewport, frame = frame, boxes = boxes, handle = handle,
         note = note, count = count, openWith = openWith, dispellable = dispellable,
         cooldown = cooldown, sweep = sweep, onScreen = onScreen, inFront = inFront,
-        rooted = rooted, lockout = lockout,
+        rooted = rooted, lockout = lockout, sparkles = sparkles,
     }
 
     local function changed()
@@ -432,6 +441,11 @@ function Preview:CreateSettingsPreview()
     dispellable:SetScript("OnClick", function()
         Preview.cellState = Preview.cellState == "DISPELLABLE" and "CLEAR" or "DISPELLABLE"
         changed()
+    end)
+    sparkles:SetScript("OnClick", function()
+        ns.Set("showCrowdControlSparkles", not ns.db.showCrowdControlSparkles)
+        local panel = HC.Settings.pages.Salve
+        if panel then panel.hcRefreshAll() end
     end)
     cooldown:SetScript("OnClick", function()
         Preview.cooldownState = Preview.cooldownState == "COOLDOWN" and "READY" or "COOLDOWN"
@@ -566,6 +580,7 @@ end
 function Preview:RefreshSettingsPreview()
     local preview = self.settingsPreview
     if not (preview and preview.window:IsShown()) then return end
+    preview.sparkles:SetChecked(ns.db.showCrowdControlSparkles)
 
     local count = math.max(1, math.min(MAX_BOXES, tonumber(self.count) or 5))
     local layout = ns.Panel:Layout(count)

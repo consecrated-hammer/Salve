@@ -39,7 +39,7 @@ end
 local TAB_KEYS = {
     Layout = { "orientation", "horizontalGrowth", "verticalGrowth", "columns",
         "spacing", "scale", "boxWidth", "boxHeight", "previewUnits" },
-    Cells = { "showBorders", "showStacks", "showDispelTypeIcon", "dispelTypeIconSize",
+    Cells = { "showBorders", "showStacks", "showCrowdControlSparkles", "showDispelTypeIcon", "dispelTypeIconSize",
         "dispelTypeIconPosition", "showClickCue", "clickCuePosition", "clickCueSize", "showWhenClean", "useClassColours", "cleanAlpha", "outOfRangeAlpha" },
     ["Names and icons"] = { "showNames", "nameJustifyH", "nameJustifyV", "nameFontSize",
         "roleIcon", "roleIconRoles", "roleIconPosition", "roleIconPlacement", "roleIconSize" },
@@ -180,6 +180,10 @@ HC.Settings:NewPage({
                 "The game hides the number at one stack. Dispelling previews simulate two stacks.", cy,
                 function() return db.showStacks end,
                 function(value) ns.Set("showStacks", value) end)
+            _, cy = O.Check(contents, "Crowd control sparkles",
+                "Make the cell glitter when you can dispel crowd control. Turn this off to keep just the gold outline.", cy,
+                function() return db.showCrowdControlSparkles end,
+                function(value) ns.Set("showCrowdControlSparkles", value) end)
             cy = O.Flush(contents, cy)
             add(contents, -cy + 4)
 

@@ -177,6 +177,30 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     assert(wow.FindButton("Show live preview"), toc .. ": Panel offers the live preview")
     wow.Click(wow.FindButton("Show live preview"))
     equal(ns.Preview:IsWindowShown(), true, toc .. ": the header button opens the live preview")
+    local preview = ns.Preview.settingsPreview
+    local sparkles = assert(preview.sparkles, toc .. ": preview offers the sparkles switch")
+    equal(sparkles:GetChecked(), true, toc .. ": preview starts with sparkles on")
+    HC.Settings:Show("Salve", "Cells")
+    local cellSwitch
+    for _, frame in ipairs(wow.frames) do
+        if frame.hcCheckbox and frame.hcCheckbox.Text:GetText() == "Crowd control sparkles" then
+            cellSwitch = frame.hcCheckbox
+        end
+    end
+    assert(cellSwitch, toc .. ": Cells has the sparkle setting")
+    wow.Click(preview.dispellable)
+    wow.Click(sparkles)
+    equal(ns.Preview.cellState, "CLEAR", toc .. ": sparkles leave the dispel sample off")
+    equal(ns.db.showCrowdControlSparkles, false, toc .. ": preview saves the preference")
+    equal(cellSwitch:GetChecked(), false, toc .. ": Cells follows the preview")
+    wow.Click(cellSwitch)
+    equal(sparkles:GetChecked(), true, toc .. ": preview follows Cells")
+    wow.Click(preview.dispellable)
+    wow.Click(sparkles)
+    equal(cellSwitch:GetChecked(), false, toc .. ": preview updates Cells with the sample on")
+    wow.Click(sparkles)
+    equal(cellSwitch:GetChecked(), true, toc .. ": preview restores the live setting")
+    HC.Settings:Show("Salve", "Layout")
     assert(wow.FindButton("Hide live preview"), toc .. ": and then offers to hide it")
     local dock = ns.Preview.windowDock
     assert(dock and not dock:IsAttached(), toc .. ": preview starts free until dragged near settings")
@@ -324,6 +348,9 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     ns.Set("boxWidth", 70)
     ns.Set("nameFontSize", 18)
     HC.Settings:Show("Salve", "Cells")
+    equal(ns.db.showCrowdControlSparkles, true, toc .. ": sparkles default on")
+    clickText("Crowd control sparkles")
+    equal(ns.db.showCrowdControlSparkles, false, toc .. ": sparkles have their own setting")
     wow.Click(wow.FindButton("Reset cells"))
     equal(ns.db.showBorders, false, toc .. ": cell reset waits for confirmation")
     wow.Click(HC.Dialog.frame.cancel)
@@ -332,6 +359,7 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     wow.Click(ns.HammerCore.Dialog.frame.accept)
     equal(ns.db.showTooltip, false, toc .. ": Reset cells leaves tooltip preference alone")
     equal(ns.db.showBorders, true, toc .. ": Reset cells restores borders")
+    equal(ns.db.showCrowdControlSparkles, true, toc .. ": Reset cells restores sparkles")
     equal(box.border.alpha, 1, toc .. ": Reset cells restores live outline")
     equal(ns.db.boxWidth, 70, toc .. ": Reset cells leaves Layout alone")
     equal(ns.db.nameFontSize, 18, toc .. ": and Text")
@@ -448,6 +476,7 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     ns.Preview:RefreshSettingsPreview()
     for _, sample in ipairs({ ns.Preview.boxes[1], ns.Preview.settingsPreview.boxes[1] }) do
         equal(sample.previewDispelIcon:IsShown(), true, toc .. ": preview displays icon")
+        equal(sample.previewCrowdControl:IsShown(), true, toc .. ": solo preview sparkles")
         equal(sample.previewDispelIcon.width, 37, toc .. ": preview uses icon size")
         equal(sample.previewDispelIcon:GetPoint(), "TOPRIGHT", toc .. ": preview uses icon position")
         equal(sample.previewDispelIcon.texture, 134400, toc .. ": missing atlas uses visible fallback")
@@ -455,6 +484,27 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
         equal(sample.previewClickCue.text, "L", toc .. ": preview displays the click hint")
         equal(sample.previewClickCue:GetPoint(), "TOPRIGHT", toc .. ": preview uses the hint position")
     end
+    for _, enabled in ipairs({ false, true }) do
+        ns.Set("showCrowdControlSparkles", enabled)
+        for _, sample in ipairs({ ns.Preview.boxes[1], ns.Preview.settingsPreview.boxes[1] }) do
+            equal(sample.previewCrowdControl:IsShown(), true, toc .. ": outline stays visible")
+            equal(sample.previewFill:IsShown(), true, toc .. ": normal dispel stays visible")
+            local art = sample.previewSparkles
+            equal(#art.stars, 20, toc .. ": preview uses the live cell's sparkles")
+            equal(art.width, sample:GetWidth(), toc .. ": preview sparkles fit the cell")
+            equal(art.flash:IsShown(), enabled, toc .. ": preview flash follows the setting")
+            for _, star in ipairs(art.stars) do
+                equal(star.texture:IsShown(), enabled, toc .. ": preview follows sparkle setting")
+            end
+        end
+    end
+    ns.Preview.cellState = "CLEAR"
+    ns.Preview:Refresh()
+    ns.Preview:RefreshSettingsPreview()
+    for _, sample in ipairs({ ns.Preview.boxes[1], ns.Preview.settingsPreview.boxes[1] }) do
+        equal(sample.previewCrowdControl:IsShown(), false, toc .. ": clearing dispels hides the glow")
+    end
+    ns.Preview.cellState = "DISPELLABLE"
     ns.Set("showClickCue", false)
     ns.Preview:Refresh()
     ns.Preview:RefreshSettingsPreview()

@@ -16,6 +16,7 @@ Salve gives you one box per group member. When someone picks up a debuff you can
 
 - **One box per group member**, in a small grid you can size and place anywhere.
 - **It lights up straight away.** A box shows the dispel type's colour and icon (Magic, Curse, Poison or Disease) the moment that member catches something _you_ can remove, and dims when they're clean. Stack counts are drawn by the game itself.
+- **A little sparkle for Fear.** A cell glitters when you can dispel crowd control, so a Fear stands out from a slow. Prefer it plain? Turn off **Crowd control sparkles** in the preview or under **Panel > Cells** to keep just the gold outline.
 - **One click to cleanse.** Left click uses your primary dispel. If your spec has a second dispel covering other schools, it goes on right click automatically. Every detected action can be rebound.
 - **Every dispelling class:** Paladin, Priest, Druid, Shaman, Monk, Evoker, Mage and Warlock. Your spells are picked up automatically when you change spec or, for Warlocks, when your demon changes.
 - **Movement removal for you.** Bind a spell like Blessing of Freedom on the Key Bindings page and your own box shows that spell's icon as a small badge when Blizzard reports a root or snare on you, with optional on-screen or chat text. These movement alerts are in beta and live on the **Movement (beta)** page.
