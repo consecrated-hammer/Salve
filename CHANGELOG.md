@@ -7,6 +7,8 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.19.0] - 2027-01-01
+
 - **A little sparkle for Fear.** Cells glitter when you can dispel crowd control, so a Fear stands out from a slow. Switch it off with **Crowd control sparkles** on **Cells**.
 
 ## [1.18.1] - 2026-12-31
