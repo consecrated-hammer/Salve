@@ -8,6 +8,44 @@ end
 if not Salve.Sound or not Salve.Sound.RegisterData then return end
 
 local scopes = {
+    ["instance:585"] = {
+        name = "Magisters' Terrace (Burning Crusade)",
+        season = "Older dungeons",
+        seasonSource = "https://wago.tools/db2/Map",
+        coverage = "Debuffs met in play; coverage is partial",
+        debuffs = {
+            {
+                spellID = 44504,
+                dispelType = "Magic",
+                name = "Wretched Frostbolt",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+            {
+                spellID = 44600,
+                dispelType = "Poison",
+                name = "Injected Poison",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+            {
+                spellID = 371383,
+                dispelType = "Magic",
+                name = "Frostbolt",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+        },
+    },
     ["instance:658"] = {
         name = "Pit of Saron",
         season = "Midnight Season 1",
@@ -228,6 +266,52 @@ local scopes = {
             },
         },
     },
+    ["instance:1763"] = {
+        name = "Atal'Dazar",
+        season = "Older dungeons",
+        seasonSource = "https://wago.tools/db2/Map",
+        coverage = "Debuffs met in play; coverage is partial",
+        debuffs = {
+            {
+                spellID = 252687,
+                dispelType = "Poison",
+                name = "Venomfang Strike",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+            {
+                spellID = 255620,
+                dispelType = "Poison",
+                name = "Festering Eruption",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+        },
+    },
+    ["instance:1862"] = {
+        name = "Waycrest Manor",
+        season = "Older dungeons",
+        seasonSource = "https://wago.tools/db2/Map",
+        coverage = "Debuffs met in play; coverage is partial",
+        debuffs = {
+            {
+                spellID = 261440,
+                dispelType = "Disease",
+                name = "Virulent Pathogen",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+        },
+    },
     ["instance:1877"] = {
         name = "Temple of Sethraliss",
         season = "Midnight Season 2",
@@ -302,6 +386,184 @@ local scopes = {
                 provenance = {
                     source = "Mythic Dungeon Tools 4b8b0b7 spell metadata",
                     build = "12.1.0 live",
+                },
+            },
+        },
+    },
+    ["instance:2284"] = {
+        name = "Sanguine Depths",
+        season = "Older dungeons",
+        seasonSource = "https://wago.tools/db2/Map",
+        coverage = "Debuffs met in play; coverage is partial",
+        debuffs = {
+            {
+                spellID = 321038,
+                dispelType = "Magic",
+                name = "Wrack Soul",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+        },
+    },
+    ["instance:2286"] = {
+        name = "The Necrotic Wake",
+        season = "Older dungeons",
+        seasonSource = "https://wago.tools/db2/Map",
+        coverage = "Debuffs met in play; coverage is partial",
+        debuffs = {
+            {
+                spellID = 323730,
+                dispelType = "Magic",
+                name = "Frozen Binds",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+            {
+                spellID = 324293,
+                dispelType = "Magic",
+                name = "Rasping Scream",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+            {
+                spellID = 328664,
+                dispelType = "Magic",
+                name = "Chilled",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+        },
+    },
+    ["instance:2289"] = {
+        name = "Plaguefall",
+        season = "Older dungeons",
+        seasonSource = "https://wago.tools/db2/Map",
+        coverage = "Debuffs met in play; coverage is partial",
+        debuffs = {
+            {
+                spellID = 320512,
+                dispelType = "Disease",
+                name = "Corroded Claws",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+            {
+                spellID = 327882,
+                dispelType = "Disease",
+                name = "Blightbeak",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+            {
+                spellID = 331399,
+                dispelType = "Disease",
+                name = "Infectious Rain",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+        },
+    },
+    ["instance:2291"] = {
+        name = "De Other Side",
+        season = "Older dungeons",
+        seasonSource = "https://wago.tools/db2/Map",
+        coverage = "Debuffs met in play; coverage is partial",
+        debuffs = {
+            {
+                spellID = 334505,
+                dispelType = "Magic",
+                name = "Shimmerdust Sleep",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+        },
+    },
+    ["instance:2515"] = {
+        name = "The Azure Vault",
+        season = "Older dungeons",
+        seasonSource = "https://wago.tools/db2/Map",
+        coverage = "Debuffs met in play; coverage is partial",
+        debuffs = {
+            {
+                spellID = 375602,
+                dispelType = "Magic",
+                name = "Erratic Growth",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+            {
+                spellID = 377488,
+                dispelType = "Magic",
+                name = "Icy Bindings",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+            {
+                spellID = 386549,
+                dispelType = "Magic",
+                name = "Waking Bane",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+        },
+    },
+    ["instance:2520"] = {
+        name = "Brackenhide Hollow",
+        season = "Older dungeons",
+        seasonSource = "https://wago.tools/db2/Map",
+        coverage = "Debuffs met in play; coverage is partial",
+        debuffs = {
+            {
+                spellID = 368081,
+                dispelType = "Disease",
+                name = "Withering",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
+                },
+            },
+            {
+                spellID = 372141,
+                dispelType = "Disease",
+                name = "Withering Away!",
+                verified = true,
+                provenance = {
+                    source = "in-game learning",
+                    build = "12.1.7.71586",
                 },
             },
         },

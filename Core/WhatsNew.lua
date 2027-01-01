@@ -6,6 +6,13 @@ local addonName, ns = ...
 -- the lines short and player-facing; details stay in CHANGELOG.md. A `page`
 -- adds a button that opens that settings page.
 ns.WHATS_NEW = {
+    { version = "1.20.0", date = "2027-01-02", items = {
+        { title = "Show and hide anywhere", text = "Show or hide Salve in dungeons, raids, Mythic+, housing and plenty more, all from one list under Visibility.", kind = "new", page = "Visibility", client = "retail" },
+        { title = "Show and hide anywhere", text = "Show or hide Salve in dungeons, raids, battlegrounds, inns and plenty more, all from one list under Visibility.", kind = "new", page = "Visibility", client = "forever" },
+        { title = "Older dungeons", text = "Salve knows 19 more debuffs from nine older dungeons, from Atal'Dazar to Brackenhide Hollow.", kind = "improved", client = "retail" },
+        { title = "Theme gallery", text = "Pick your theme from pictures on the new Themes page, or have a random one from just one group.", kind = "improved" },
+        { title = "General tweaks", text = "A few crowded spots in the settings have more room.", kind = "improved" },
+    } },
     { version = "1.19.0", date = "2027-01-01", items = {
         { title = "A little sparkle for Fear", text = "Cells glitter when you can dispel crowd control, so a Fear stands out from a slow.", kind = "new", page = "Salve", tab = "Cells" },
     } },

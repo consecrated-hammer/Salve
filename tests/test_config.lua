@@ -132,9 +132,95 @@ equal(ns.db.learnMode, true, "learning survives UI reload")
 equal(ns.db.schemaVersion, 12, "duplicate-binding migration applied")
 equal(#ns.db.bindings, 1, "duplicate mouse bindings collapsed")
 equal(ns.db.bindingsCustom, true, "legacy explicit bindings remain custom")
-equal(ns.db.visibility.mounted, nil, "removed mounted condition cleared")
-equal(ns.db.visibility.notMounted, nil, "removed not-mounted condition cleared")
-equal(ns.db.visibility.inCombat, true, "remaining visibility condition preserved")
+equal(ns.db.visibility.show.mounted, nil, "removed mounted condition cleared")
+equal(ns.db.visibility.show.notMounted, nil, "removed not-mounted condition cleared")
+equal(ns.db.visibility.show.inCombat, true, "remaining visibility condition preserved")
+
+-- The old ticks and Hide on flights become shared rules, in every profile.
+local beforeRules = SalveDB
+SalveDB = { schemaVersion = 12, hideOnFlights = false, visibility = { inParty = true, solo = true },
+    hcProfiles = { list = {
+        Party = { visibilityMode = "NEVER", visibility = { inRaid = true } },
+        Plain = { columns = 5 },
+        New = { visibility = { match = "ALL", show = { mounted = true }, hide = { flight = true } } },
+    } } }
+ns.InitConfig()
+do
+    local rules, list = ns.db.visibility, SalveDB.hcProfiles.list
+    equal(rules.match, "ANY", "any old tick was enough")
+    equal(rules.show.party and rules.show.raidGroup and rules.show.solo, true, "the old party tick covers raids too")
+    equal(rules.hide.flight, nil, "Hide on flights off carries over")
+    equal(SalveDB.hideOnFlights, nil, "the old switch is retired")
+    equal(list.Party.visibility.show.raidGroup, true, "a profile's ticks carry over")
+    equal(list.Party.visibility.hide.flight, nil, "and its flights follow the old switch")
+    equal(list.Party.visibilityMode, "NEVER", "a profile's Never is kept")
+    equal(list.Plain.visibility, nil, "a profile without visibility still follows the shared one")
+    equal(list.New.visibility.show.mounted and list.New.visibility.hide.flight, true, "new rules are left alone")
+    ns.InitConfig()
+    equal(ns.db.visibility.hide.flight, nil, "an unticked flight stays unticked after a reload")
+    equal(ns.db.visibility.show.party, true, "and the ticks survive it")
+end
+
+-- Every old combination gives the same answer in the same situation.
+do
+    ns.HammerCore = { UI = {}, Theme = {}, spec = { flights = true }, Flights = {
+        flying = false, Flying = function(self) return self.flying end } }
+    assert(loadfile("Libs/HammerCore/ShowWhen.lua"))("Salve", ns)
+    local SW = ns.HammerCore.ShowWhen
+    local function evaluate(driver, state)
+        for clause in (driver .. ";"):gmatch("%s*(.-)%s*;") do
+            local options, result = clause:match("^(.-)%s*(%a+)$")
+            local applies = options == ""
+            for option in options:gmatch("%[(.-)%]") do
+                local all = true
+                for condition in (option .. ","):gmatch("(.-),") do
+                    if condition ~= "" and not assert(state[condition], "unknown condition " .. condition)() then all = false end
+                end
+                applies = applies or all
+            end
+            if applies then return result end
+        end
+        return "none"
+    end
+    local keys = { "inCombat", "outOfCombat", "solo", "inParty", "inRaid" }
+    local compared = 0
+    for mask = 0, 31 do
+        for _, hideOnFlights in ipairs({ true, false }) do
+            local old, any = {}, false
+            for index, key in ipairs(keys) do
+                if math.floor(mask / 2 ^ (index - 1)) % 2 == 1 then old[key], any = true, true end
+            end
+            local saved = {}
+            for key in pairs(old) do saved[key] = true end
+            SalveDB = { schemaVersion = 12, visibility = saved, hideOnFlights = hideOnFlights }
+            ns.InitConfig()
+            for _, combat in ipairs({ true, false }) do
+                for _, group in ipairs({ "solo", "party", "raid" }) do
+                    for _, flying in ipairs({ true, false }) do
+                        ns.HammerCore.Flights.flying = flying
+                        local function is(value) return function() return value end end
+                        local state = { combat = is(combat), nocombat = is(not combat),
+                            group = is(group ~= "solo"), nogroup = is(group == "solo"),
+                            ["group:party"] = is(group ~= "solo"), ["nogroup:party"] = is(group == "solo"),
+                            ["group:raid"] = is(group == "raid"), ["nogroup:raid"] = is(group ~= "raid") }
+                        local before = not any or old.inCombat and combat or old.outOfCombat and not combat
+                            or old.solo and group == "solo" or old.inParty and group ~= "solo" or old.inRaid and group == "raid"
+                        if flying and hideOnFlights then before = false end
+                        equal(evaluate(SW.Driver(ns.db.visibility), state), before and "show" or "hide",
+                            ("old ticks %d, flights %s, combat %s, %s, flying %s"):format(mask,
+                                tostring(hideOnFlights), tostring(combat), group, tostring(flying)))
+                        compared = compared + 1
+                    end
+                end
+            end
+        end
+    end
+    equal(compared, 768, "every old combination compared")
+    ns.HammerCore = nil
+end
+
+SalveDB = beforeRules
+ns.InitConfig()
 
 SalveDB.bindings[2] = { key = "BUTTON1", role = "PRIMARY" }
 ns.InitConfig()
@@ -194,7 +280,7 @@ SalveLearnedDB = nil
 ns.InitConfig()
 equal(ns.db.previewUnits, 40, "preview units are clamped")
 equal(ns.db.minimapRightClick, nil, "Salve's old minimap right-click is retired")
-equal(ns.db.hideOnFlights, true, "Hide on flights is on by default")
+equal(ns.db.visibility.hide.flight, true, "flights hide Salve by default")
 for _, choice in ipairs({ "PROFILES", "HANDLE" }) do
     SalveDB = { schemaVersion = 11, minimapRightClick = choice }
     SalveLearnedDB = nil
@@ -204,7 +290,7 @@ end
 SalveDB = { hideOnFlights = "yes" }
 SalveLearnedDB = nil
 ns.InitConfig()
-equal(ns.db.hideOnFlights, true, "a broken Hide on flights value is reset")
+equal(ns.db.visibility.hide.flight, true, "a broken Hide on flights value counts as on")
 equal(ns.db.handleRightClick, "PROFILES", "handle right-click defaults to the profile menu")
 
 -- SavedVariables are persisted input, not trusted Lua. A bad or partly
@@ -231,7 +317,7 @@ SalveLearnedDB = nil
 ns.InitConfig()
 equal(ns.db.schemaVersion, 12, "invalid schema is normalized")
 equal(type(ns.db.bindings), "table", "invalid bindings are repaired")
-equal(type(ns.db.visibility), "table", "invalid visibility is repaired")
+equal(ns.db.visibility.match, "ALL", "invalid visibility is repaired")
 equal(type(ns.db.escapes), "table", "invalid escapes are repaired")
 equal(ns.db.scale, 1, "invalid scale is repaired")
 equal(ns.db.columns, 1, "columns are clamped to a safe minimum")

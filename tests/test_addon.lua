@@ -112,7 +112,7 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     local names = {}
     for _, spec in ipairs(HC.Settings.order) do names[#names + 1] = spec.name end
     equal(table.concat(names, ","),
-        "Salve,Key Bindings,Cooldowns,Alerts,Tooltips,Position,Visibility,Profiles,Learned Spells,What's new,Commands,Troubleshooting,About,More addons",
+        "Salve,Key Bindings,Cooldowns,Alerts,Tooltips,Position,Visibility,Profiles,Learned Spells,What's new,Commands,Troubleshooting,About,More addons,Themes",
         toc .. ": rail order")
     local failures = {}
     for name, err in pairs(HC.Settings.errors) do failures[#failures + 1] = name .. ": " .. err end
@@ -140,7 +140,7 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     -- Page content carried over from the old settings shell.
     for _, text in ipairs({ "Show dispel-type icon", "Show Salve actions", "Show self-dispel combat text",
         "Show movement text", "Show minimap button", "Show startup message",
-        "Hide on flights", "Minimap right-click", "Handle right-click" }) do
+        "When to show", "Minimap right-click", "Handle right-click" }) do
         equal(wow.FindText(text) ~= nil, true, toc .. ": settings offer '" .. text .. "'")
     end
     for _, text in ipairs({ "Show spell IDs", "Show privacy note", "Show actions heading" }) do
@@ -153,7 +153,7 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
     end
     equal(minimapRows, 1, toc .. ": one Minimap right-click row, HammerCore's")
 
-    -- Hide on flights rides HammerCore's takeoff and landing, without
+    -- Hiding on a flight rides HammerCore's takeoff and landing, without
     -- LibTaxiData's estimates.
     equal(HC.Flights.enabled, true, toc .. ": flight tracking is on")
     equal(HC.Flights.Estimates(), false, toc .. ": no flight time estimates")
@@ -795,13 +795,13 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
  ns.Set("handlePosition", "RIGHT")
  ns.Set("point", { "CENTER", "CENTER", 22, 33 })
  ns.Set("attachTo", "DANDERS")
- ns.Set("hideOnFlights", false)
+ ns.db.visibility.hide.flight = nil
  clickText("Reset handle and attach")
     wow.Click(ns.HammerCore.Dialog.frame.accept)
  equal(ns.db.showHandle, ns.defaults.showHandle, "position handle reset")
  equal(ns.db.attachTo, ns.defaults.attachTo, "position attach reset")
  equal(ns.db.point[3], ns.defaults.point[3], "position point reset")
- equal(ns.db.hideOnFlights, false, "position preserves visibility")
+ equal(ns.db.visibility.hide.flight, nil, "position preserves visibility")
  HC.Settings:Show("Visibility")
  ns.Set("showHandle", false)
  ns.Set("handlePosition", "RIGHT")
@@ -810,11 +810,24 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
  state.minimap, state.startupMessage, state.minimapAngle = false, false, 33
  state.minimapRightClick = "settings"
  ns.Set("visibilityMode", "NEVER")
- ns.Set("hideOnFlights", false)
+ ns.db.visibility.hide.flight = nil
  clickText("Reset panel visibility")
     wow.Click(ns.HammerCore.Dialog.frame.accept)
  equal(ns.db.visibilityMode, ns.defaults.visibilityMode, "panel visibility reset")
- equal(ns.db.hideOnFlights, ns.defaults.hideOnFlights, "flight visibility reset")
+ equal(ns.db.visibility.hide.flight, true, "flight visibility reset")
+ equal(ns.db.visibility ~= ns.defaults.visibility, true, "the reset copies the defaults")
+ ns.db.escapes[1044] = true
+ ns.Options.BoundSpells = function() return { { kind = "ESCAPE", spell = ns.knownEscapes[1] } } end
+ HC.Settings:Show("Cooldowns", "On cells")
+ local sweepRowsSeen = 0
+ for _, row in ipairs(wow.frames) do
+    if type(rawget(row, "hcSearchLabel")) == "string" and row.hcSearchLabel:find("^Movement sweep: ") then
+        sweepRowsSeen = sweepRowsSeen + 1
+        local points = row.Title.points
+        equal(points[#points][2], HC.UI.CELL_INSET + 34, "a sweep's name clears its icon")
+    end
+ end
+ equal(sweepRowsSeen > 0, true, "the sweep list has a spell to check")
  equal(state.minimap, false, "panel reset preserves minimap")
  equal(state.startupMessage, false, "panel reset preserves startup message")
  equal(state.minimapAngle, 33, "panel reset preserves minimap angle")

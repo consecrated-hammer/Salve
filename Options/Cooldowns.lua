@@ -87,8 +87,7 @@ HC.Settings:NewPage({
         row.icon = row:CreateTexture(nil, "ARTWORK")
         row.icon:SetSize(24, 24)
         row.icon:SetPoint("LEFT", O.CELL_INSET, 0)
-        row.Title:ClearAllPoints()
-        row.Title:SetPoint("LEFT", row.icon, "RIGHT", 10, 0)
+        row.hcTitleInset = O.CELL_INSET + 34 -- past the icon; RegisterRow applies it
         row.swatch = O.Button(row, 34, 22)
         row.swatch:SetPoint("RIGHT", -O.CELL_INSET, 0)
         row.swatch.fill = row.swatch:CreateTexture(nil, "ARTWORK")

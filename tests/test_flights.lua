@@ -1,4 +1,4 @@
--- Hide on flights: the panel's state driver says "hide" between takeoff and
+-- Hidden on a flight: the panel's state driver says "hide" between takeoff and
 -- landing, the movement text stays off screen, and a landing in combat waits
 -- for the rebuild queue instead of touching the protected panel.
 
@@ -14,23 +14,28 @@ function UnregisterStateDriver(frame) drivers[frame] = nil end
 function InCombatLockdown() return locked end
 
 local listeners = { takeoff = {}, landing = {} }
+local flying = false
 local function fire(kind)
+    flying = kind == "takeoff"
     for _, fn in ipairs(listeners[kind]) do fn({}) end
 end
 
 local cleared = 0
 local ns = {
-    db = { visibilityMode = "ALWAYS", visibility = {}, hideOnFlights = true },
-    HammerCore = { Flights = {
+    db = { visibilityMode = "ALWAYS", visibility = { match = "ALL", show = {}, hide = { flight = true } } },
+    HammerCore = { UI = {}, Theme = {}, spec = { flights = true }, Flights = {
+        Flying = function() return flying end,
         OnTakeoff = function(_, fn) listeners.takeoff[#listeners.takeoff + 1] = fn end,
         OnLanding = function(_, fn) listeners.landing[#listeners.landing + 1] = fn end,
     } },
     MovementAlert = { Clear = function() cleared = cleared + 1 end },
 }
 function ns.RequestRebuild() rebuilds = rebuilds + 1 end
+function CreateFrame() return { RegisterEvent = function() end, SetScript = function() end } end
+assert(loadfile("Libs/HammerCore/ShowWhen.lua"))("Salve", ns)
 assert(loadfile("Features/Visibility.lua"))("Salve", ns)
 local V = ns.Visibility
-equal(#listeners.takeoff, 1, "Salve listens for takeoff")
+equal(#listeners.takeoff, 2, "Salve listens for takeoff")
 equal(#listeners.landing, 1, "Salve listens for landing")
 
 local panel = { Hide = function() end }
@@ -48,12 +53,13 @@ equal(V:HiddenForFlight(), false, "landing ends the flight")
 equal(drivers[panel], "show", "landing brings the panel back")
 
 -- Conditions still apply after landing.
-ns.db.visibility.inCombat = true
+ns.db.visibility.show.inCombat = true
 fire("takeoff")
 equal(drivers[panel], "hide", "a flight overrides visibility conditions")
 fire("landing")
 equal(drivers[panel], "[combat] show; hide", "landing restores the conditions")
-ns.db.visibility.inCombat = nil
+ns.db.visibility.show.inCombat = nil
+V:Refresh()
 
 -- A landing into a fight can't re-register the driver; it queues a rebuild.
 fire("takeoff")
@@ -65,11 +71,11 @@ equal(V:Rule(), "show", "the queued rebuild shows the panel")
 locked = false
 
 -- The setting off: flights change nothing.
-ns.db.hideOnFlights = false
+ns.db.visibility.hide.flight = nil
 fire("takeoff")
-equal(V:HiddenForFlight(), false, "Hide on flights off keeps Salve up")
+equal(V:HiddenForFlight(), false, "the flight tick off keeps Salve up")
 equal(drivers[panel], "show", "the rule stays show with the setting off")
-ns.db.hideOnFlights = true
+ns.db.visibility.hide.flight = true
 V:Refresh()
 equal(drivers[panel], "hide", "turning it on mid-flight hides straight away")
 fire("landing")

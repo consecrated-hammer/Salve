@@ -433,17 +433,13 @@ local function popupMenu(button, choices, get, pick)
         if menu:IsShown() then menu:Hide(); return end
         fill()
         menu:ClearAllPoints()
-        if self.hcMenuUp then
-            menu:SetPoint("BOTTOMLEFT", self, "TOPLEFT", 0, 5)
-        else
-            menu:SetPoint("TOPLEFT", self, "BOTTOMLEFT", 0, -5)
-        end
+        menu:SetPoint("TOPLEFT", self, "BOTTOMLEFT", 0, -5)
         dismiss:Show()
         menu:Show()
     end)
     return function() if menu then menu:Hide() end end
 end
--- For a dropdown outside the page rows; button.hcMenuUp opens it upwards.
+-- For a dropdown outside the page rows.
 UI.SelectMenu = popupMenu
 
 -- ── Row controls ───────────────────────────────────────────────────────────
@@ -502,7 +498,9 @@ function UI.RegisterRow(parent, row, label)
     end
     if row.hcScopeIcon then row.hcScopeIcon:SetShown(scope == "profile") end
     if type(row.Title) == "table" or type(row.Title) == "userdata" then
-        row.Title:SetPoint("LEFT", scope == "profile" and UI.PROFILE_INSET or UI.CELL_INSET, 0)
+        -- hcTitleInset is for a row with its own icon before the title. Rows
+        -- register again when their label changes, so it has to be remembered.
+        row.Title:SetPoint("LEFT", row.hcTitleInset or (scope == "profile" and UI.PROFILE_INSET or UI.CELL_INSET), 0)
     end
     label = resolve(label)
     if type(label) ~= "string" or label == "" then return end

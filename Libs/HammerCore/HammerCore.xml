@@ -23,6 +23,7 @@
     <Script file="Dialog.lua"/>
     <Script file="AddonsData.lua"/>
     <Script file="MoreAddons.lua"/>
+    <Script file="Gallery.lua"/>
     <Script file="Visitor.lua"/>
     <Script file="Menu.lua"/>
     <Script file="Profiles.lua"/>
@@ -32,6 +33,7 @@
     <Script file="Minimap.lua"/>
     <Script file="Broker.lua"/>
     <Script file="Flights.lua"/>
+    <Script file="ShowWhen.lua"/>
     <Script file="QuizData.lua"/>
     <Script file="Quiz_badquests.lua"/>
     <Script file="Quiz_bossquotes.lua"/>

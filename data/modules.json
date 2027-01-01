@@ -1,6 +1,6 @@
 {
   "interface": 120107,
-  "version": "1.19.0",
+  "version": "1.20.0",
   "modules": [
     {
       "folder": "Salve_Data_Midnight_S1",
@@ -53,6 +53,24 @@
         { "id": 2395, "name": "Eversong Woods" },
         { "id": 2437, "name": "Zul'Aman" },
         { "id": 2512, "name": "The Coiled Isle" }
+      ]
+    },
+    {
+      "folder": "Salve_Data_Older_Dungeons",
+      "title": "Older dungeons",
+      "priority": 1100,
+      "coverage": "Debuffs met in play; coverage is partial",
+      "manifest_source": "https://wago.tools/db2/Map",
+      "instances": [
+        { "id": 585, "name": "Magisters' Terrace (Burning Crusade)" },
+        { "id": 1763, "name": "Atal'Dazar" },
+        { "id": 1862, "name": "Waycrest Manor" },
+        { "id": 2284, "name": "Sanguine Depths" },
+        { "id": 2286, "name": "The Necrotic Wake" },
+        { "id": 2289, "name": "Plaguefall" },
+        { "id": 2291, "name": "De Other Side" },
+        { "id": 2515, "name": "The Azure Vault" },
+        { "id": 2520, "name": "Brackenhide Hollow" }
       ]
     },
     {

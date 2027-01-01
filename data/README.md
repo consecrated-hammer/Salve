@@ -71,3 +71,7 @@ python3 tools/import_db2_candidates.py \
 
 The importer deliberately marks every generated row unverified. Review the
 diff and promote approved rows before running the catalogue generator.
+
+`Salve_Data_Older_Dungeons` holds debuffs captured with `/salve learn` in dungeons
+outside the current season, with dispel schools checked against client build
+12.1.7.71586. It covers what has been met in play, not whole dungeons.

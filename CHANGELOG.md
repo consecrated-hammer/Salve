@@ -7,6 +7,13 @@ and Salve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.20.0] - 2027-01-02
+
+- **Show and hide anywhere.** Show or hide Salve in dungeons, raids, Mythic+, housing and plenty more, all from one list under **Visibility > When to show**.
+- **Older dungeons.** Salve knows 19 more debuffs from nine older dungeons, from Atal'Dazar to Brackenhide Hollow.
+- **Theme gallery.** Pick your theme from pictures on the new Themes page, or have a random one from just one group.
+- **General tweaks.** A few crowded spots in the settings have more room.
+
 ## [1.19.0] - 2027-01-01
 
 - **A little sparkle for Fear.** Cells glitter when you can dispel crowd control, so a Fear stands out from a slow. Switch it off with **Crowd control sparkles** on **Cells**.

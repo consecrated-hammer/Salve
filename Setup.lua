@@ -177,7 +177,7 @@ HC:Init({
     -- Painted window themes; the player picks in the settings footer.
     skins = { default = "ivy" },
     whatsNew = ns.WHATS_NEW,
-    -- Takeoff and landing only, for Hide on flights. See Features/Flights.lua.
+    -- Takeoff and landing only, for hiding on a flight. See Features/Visibility.lua.
     flights = { estimates = false },
     toggle = { help = "Show or hide the panel", run = function()
         ns.db.visibilityMode = ns.db.visibilityMode == "NEVER" and "ALWAYS" or "NEVER"

@@ -95,9 +95,6 @@ ns.defaults = {
     -- settings. The minimap button's own right-click is HammerCore's
     -- "Minimap right-click" (state.minimapRightClick).
     handleRightClick = "PROFILES",   -- PROFILES (the menu) | SETTINGS
-    -- Hide the panel and on-screen movement text between takeoff and
-    -- landing on a flight path. See Features/Flights.lua.
-    hideOnFlights = true,
 
     -- Behaviour
     -- Click bindings. Fresh/restored profiles use automatic defaults (left =
@@ -163,10 +160,11 @@ ns.defaults = {
     cooldownBarSpacing = 2,
     cooldownBarHidden  = {},        -- [spellID] = true leaves a spell out
 
-    -- ALWAYS | NEVER, combined with the conditions below. See
-    -- Features/Visibility.lua for why this is a state driver and not Show/Hide.
+    -- NEVER turns the panel off and keeps the ticks. The ticks are HammerCore
+    -- ShowWhen rules; see Features/Visibility.lua for why this is a state
+    -- driver and not Show/Hide.
     visibilityMode = "ALWAYS",
-    visibility     = {},
+    visibility     = { match = "ALL", show = {}, hide = { flight = true } },
 
     -- Dispel sounds use spell IDs for the current instance or outdoor map.
     -- `soundEnabled` remains as a migrated compatibility key. The two alert
@@ -217,7 +215,9 @@ ns.defaults = {
 
 local function copyDefaults(dst, src)
     for k, v in pairs(src) do
-        if type(v) == "table" then
+        if k == "visibility" and type(dst[k]) == "table" then
+            -- A cleared tick is a missing key: merging would tick it again.
+        elseif type(v) == "table" then
             if type(dst[k]) ~= "table" then dst[k] = {} end
             copyDefaults(dst[k], v)
         elseif dst[k] == nil then
@@ -225,6 +225,46 @@ local function copyDefaults(dst, src)
         end
     end
     return dst
+end
+
+function ns.DefaultCopy(key) return copyDefaults({}, ns.defaults[key]) end
+
+-- Before 1.20.0 `visibility` was a flat set of ticks, any one of which showed
+-- the panel, and hiding on flights was a separate shared setting. Turns both
+-- into ShowWhen rules that behave the same.
+local OLD_TICKS = {
+    inCombat = { "inCombat" }, outOfCombat = { "outOfCombat" }, solo = { "solo" },
+    -- The old party condition was also true in a raid.
+    inParty = { "party", "raidGroup" }, inRaid = { "raidGroup" },
+}
+local function visibilityToRules(layout, hideOnFlights)
+    local old = type(layout.visibility) == "table" and layout.visibility or {}
+    if type(old.show) == "table" then
+        if type(old.hide) ~= "table" then old.hide = {} end
+        if old.match ~= "ANY" then old.match = "ALL" end
+        return
+    end
+    local rules = { match = "ALL", show = {}, hide = { flight = hideOnFlights or nil } }
+    for tick, keys in pairs(OLD_TICKS) do
+        if old[tick] then
+            rules.match = "ANY"
+            for _, key in ipairs(keys) do rules.show[key] = true end
+        end
+    end
+    layout.visibility = rules
+end
+
+local function migrateVisibility(db)
+    local hideOnFlights = db.hideOnFlights ~= false
+    visibilityToRules(db, hideOnFlights)
+    local profiles = type(db.hcProfiles) == "table" and db.hcProfiles.list
+    for _, layout in pairs(type(profiles) == "table" and profiles or {}) do
+        -- A profile that doesn't hold visibility keeps following the shared one.
+        if type(layout) == "table" and (layout.visibility ~= nil or layout.visibilityMode ~= nil) then
+            visibilityToRules(layout, hideOnFlights)
+        end
+    end
+    db.hideOnFlights = nil
 end
 
 local function resetIfWrongType(db, key, expected)
@@ -272,7 +312,7 @@ local function normalizePreferences(db)
         "soundEnabled", "dispelSoundEnabled", "learnedDispelSounds", "quieterInGroups", "movementSoundEnabled", "movementTextNotification",
         "movementAlertsEnabled", "inferredSlowAlertsEnabled",
         "selfDispelNotification", "sortReverse", "cooldownBar", "cooldownBarShowReady",
-        "cooldownBarMatchPanel", "lockoutIcons", "hideOnFlights" }) do
+        "cooldownBarMatchPanel", "lockoutIcons" }) do
         resetIfWrongType(db, key, "boolean")
     end
     for _, key in ipairs({ "scale", "cleanAlpha", "outOfRangeAlpha" }) do numberInRange(db, key, 0, key == "scale" and 3 or 1) end
@@ -363,6 +403,7 @@ function ns.InitConfig()
     -- partial write or third-party edit instead of failing ADDON_LOADED.
     SalveDB = type(SalveDB) == "table" and SalveDB or {}
     local oldSchema = tonumber(SalveDB.schemaVersion) or 1
+    migrateVisibility(SalveDB)
     SalveDB = copyDefaults(SalveDB, ns.defaults)
 
     if oldSchema < 2 then
@@ -513,12 +554,6 @@ function ns.InitConfig()
         and SalveDB.movementSweepSpellIDs or {}
     SalveDB.movementSweepSpellID = nil
 
-    -- These visibility choices were removed. Clear their saved values too so
-    -- a profile cannot retain invisible conditions that no longer appear in
-    -- the options page or summary.
-    SalveDB.visibility.mounted = nil
-    SalveDB.visibility.notMounted = nil
-
     -- Keep discoveries separate from preferences so a helper can share the
     -- SalveLearnedDB block without exposing layout, bindings or minimap data.
     -- Move existing discoveries over losslessly on the first load after this
@@ -655,14 +690,6 @@ function ns.Set(key, value)
         or key == "dispelVolume" or key == "quieterInGroups" or key == "groupVolume"
         or key == "dispelRepeatDelay" then
         if ns.Sound then ns.Sound:OnSettingChanged(key) end
-        return
-    end
-
-    if key == "hideOnFlights" then
-        if ns.Visibility then ns.Visibility:Refresh() end
-        if value and ns.Visibility and ns.Visibility:HiddenForFlight() and ns.MovementAlert then
-            ns.MovementAlert:Clear()
-        end
         return
     end
 

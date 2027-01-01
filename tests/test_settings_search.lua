@@ -107,7 +107,7 @@ for _, toc in ipairs({ "Salve.toc", "Salve_Camelot.toc" }) do
             Members = { "Sort by", "Role order", "Reverse order", "Your cell" },
         },
         Position = { Position = { "Handle position", "Attach to", "Attach side", "Attach gap", "Align", "Up / down" } },
-        Visibility = { Visibility = { "Show panel", "Hide idle cells" } },
+        Visibility = { Visibility = { "When to show", "Hide idle cells" } },
     }
     local affected = { Salve = { Layout = true, ["Names and icons"] = true, Members = true },
         Position = { Position = true }, Visibility = { Visibility = true }, Cooldowns = { Bar = true } }

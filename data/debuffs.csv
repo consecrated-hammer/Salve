@@ -125,6 +125,25 @@ Salve_Data_Midnight_S2,3043,1251539,Rabid Bite,Disease,in-game learning,12.1.0 l
 Salve_Data_Midnight_S2,3095,1286720,Envenomed Net,Magic,in-game learning,12.1.0 live,true
 Salve_Data_Midnight_S2,3095,1316354,Toxic Whirl,Poison,in-game learning,12.1.0 live,true
 Salve_Data_Midnight_S2,3095,1317754,Heartsting,Poison,in-game learning,12.1.0 live,true
+Salve_Data_Older_Dungeons,585,371383,Frostbolt,Magic,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,585,44504,Wretched Frostbolt,Magic,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,585,44600,Injected Poison,Poison,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,1763,252687,Venomfang Strike,Poison,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,1763,255620,Festering Eruption,Poison,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,1862,261440,Virulent Pathogen,Disease,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2284,321038,Wrack Soul,Magic,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2286,323730,Frozen Binds,Magic,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2286,324293,Rasping Scream,Magic,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2286,328664,Chilled,Magic,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2289,320512,Corroded Claws,Disease,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2289,327882,Blightbeak,Disease,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2289,331399,Infectious Rain,Disease,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2291,334505,Shimmerdust Sleep,Magic,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2515,375602,Erratic Growth,Magic,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2515,377488,Icy Bindings,Magic,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2515,386549,Waking Bane,Magic,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2520,368081,Withering,Disease,in-game learning,12.1.7.71586,true
+Salve_Data_Older_Dungeons,2520,372141,Withering Away!,Disease,in-game learning,12.1.7.71586,true
 Salve_Data_Forever_Outdoor,0,744,Poison,Poison,Forever in-game observation; displayed aura ID and dispel school,WoW Forever live; exact observation build unknown,true,false
 Salve_Data_Forever_Outdoor,0,3105,Curse of Stalvan,Curse,Forever in-game observation; displayed aura ID and dispel school,WoW Forever live; exact observation build unknown,true,false
 Salve_Data_Forever_Outdoor,0,3427,Infected Wound,Disease,Forever in-game observation; displayed aura ID and dispel school,WoW Forever live; exact observation build unknown,true,false
